@@ -2153,5 +2153,87 @@
       "answer": "Cup",
       "alsoAccept": []
     }
+  },
+  "2026-11-29": {
+    "surface": [
+      {
+        "topic": "Sports",
+        "question": "Alabama's annual Iron Bowl rivalry game is against which school?",
+        "answer": "Auburn",
+        "wrong": [
+          "LSU",
+          "Tennessee",
+          "Georgia"
+        ]
+      },
+      {
+        "topic": "Movies",
+        "question": "In the *Shrek* films, who voices Shrek?",
+        "answer": "Mike Myers",
+        "wrong": [
+          "Eddie Murphy",
+          "Antonio Banderas",
+          "Jim Carrey"
+        ]
+      },
+      {
+        "topic": "Movies",
+        "question": "David Fincher's new Cliff Booth film follows Brad Pitt's character from which Quentin Tarantino movie?",
+        "answer": "*Once Upon a Time in Hollywood*",
+        "wrong": [
+          "*Inglourious Basterds*",
+          "*Django Unchained*",
+          "*Pulp Fiction*"
+        ]
+      },
+      {
+        "topic": "Books",
+        "question": "Alice Walker won the Pulitzer Prize for which novel?",
+        "answer": "*The Color Purple*",
+        "wrong": [
+          "*Beloved*",
+          "*Their Eyes Were Watching God*",
+          "*The Bluest Eye*"
+        ]
+      },
+      {
+        "topic": "Space",
+        "question": "Which Apollo 17 astronaut is known as the last person to walk on the Moon?",
+        "answer": "Gene Cernan",
+        "wrong": [
+          "Buzz Aldrin",
+          "Alan Shepard",
+          "Jim Lovell"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "By how many points did Ohio State beat Michigan in November 2026?",
+        "answer": 45,
+        "unit": "points",
+        "min": 0,
+        "max": 200
+      },
+      {
+        "question": "Carson Benge's November 2026 extension with the Mets is reportedly worth how many million dollars?",
+        "answer": 130,
+        "unit": "million dollars",
+        "min": 0,
+        "max": 600
+      },
+      {
+        "question": "About how many hours did Apollo 17's astronauts spend on the lunar surface?",
+        "answer": 75,
+        "unit": "hours",
+        "min": 0,
+        "max": 350
+      }
+    ],
+    "bottom": {
+      "clue": "The body's bony framework; also a headfirst Winter Olympic sled event",
+      "answer": "Skeleton",
+      "alsoAccept": []
+    }
   }
 }
