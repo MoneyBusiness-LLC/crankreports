@@ -2153,5 +2153,87 @@
       "answer": "Cup",
       "alsoAccept": []
     }
+  },
+  "2026-11-30": {
+    "surface": [
+      {
+        "topic": "Games",
+        "question": "Pokémon, celebrating its 30th anniversary, lists which creature as No. 001 in its Pokédex?",
+        "answer": "Bulbasaur",
+        "wrong": [
+          "Pikachu",
+          "Charmander",
+          "Mew"
+        ]
+      },
+      {
+        "topic": "Music",
+        "question": "Roger Waters and David Gilmour were bandmates in which group?",
+        "answer": "Pink Floyd",
+        "wrong": [
+          "Genesis",
+          "Yes",
+          "The Who"
+        ]
+      },
+      {
+        "topic": "Books",
+        "question": "Isaac Asimov's famous Three Laws govern the behavior of what?",
+        "answer": "Robots",
+        "wrong": [
+          "Starships",
+          "Time travelers",
+          "Aliens"
+        ]
+      },
+      {
+        "topic": "Space",
+        "question": "Which of these is one of Mars' two moons?",
+        "answer": "Phobos",
+        "wrong": [
+          "Titan",
+          "Io",
+          "Europa"
+        ]
+      },
+      {
+        "topic": "TV",
+        "question": "*The Gilded Age* creator Julian Fellowes also created which period drama?",
+        "answer": "*Downton Abbey*",
+        "wrong": [
+          "*Bridgerton*",
+          "*The Crown*",
+          "*Poldark*"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "With *Dreamers* in November 2026, Take That now have how many U.K. No. 1 albums?",
+        "answer": 10,
+        "unit": "albums",
+        "min": 0,
+        "max": 50
+      },
+      {
+        "question": "Through Week 12 of the 2026 season, NFL teams had used how many different starting quarterbacks?",
+        "answer": 57,
+        "unit": "quarterbacks",
+        "min": 0,
+        "max": 250
+      },
+      {
+        "question": "Jamie Miller's \"Babydoll\" is the longest-running U.K. No. 1 by a Welsh act in how many years?",
+        "answer": 56,
+        "unit": "years",
+        "min": 0,
+        "max": 250
+      }
+    ],
+    "bottom": {
+      "clue": "Spotify's year-end listening recap; also covered in paper like a present",
+      "answer": "Wrapped",
+      "alsoAccept": []
+    }
   }
 }
