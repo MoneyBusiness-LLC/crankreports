@@ -2153,5 +2153,87 @@
       "answer": "Cup",
       "alsoAccept": []
     }
+  },
+  "2026-12-01": {
+    "surface": [
+      {
+        "topic": "Space",
+        "question": "A supermoon happens when a full moon coincides with the Moon's what?",
+        "answer": "Perigee",
+        "wrong": [
+          "Apogee",
+          "Equinox",
+          "Solstice"
+        ]
+      },
+      {
+        "topic": "Food",
+        "question": "The famous Rideau Street McDonald's was in which Canadian city?",
+        "answer": "Ottawa",
+        "wrong": [
+          "Toronto",
+          "Montreal",
+          "Vancouver"
+        ]
+      },
+      {
+        "topic": "Sports",
+        "question": "Muhammad Ali, honored by a boxing bill the House passed in November 2026, was born with what name?",
+        "answer": "Cassius Clay",
+        "wrong": [
+          "Joe Frazier",
+          "Sugar Ray Robinson",
+          "George Foreman"
+        ]
+      },
+      {
+        "topic": "Movies",
+        "question": "Timothée Chalamet plays Paul Atreides in which film franchise?",
+        "answer": "*Dune*",
+        "wrong": [
+          "*Star Wars*",
+          "*The Matrix*",
+          "*Foundation*"
+        ]
+      },
+      {
+        "topic": "Music",
+        "question": "Drake, Apple Music's most-streamed artist of 2026, is from which city?",
+        "answer": "Toronto",
+        "wrong": [
+          "Montreal",
+          "Vancouver",
+          "Atlanta"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "In late November 2026, Ella Langley's \"Choosin' Texas\" set the all-time record with how many weeks at No. 1 on Hot Country Songs?",
+        "answer": 51,
+        "unit": "weeks",
+        "min": 0,
+        "max": 250
+      },
+      {
+        "question": "A November 2026 happiness paper pooled about how many years of its 13 researchers' combined experience?",
+        "answer": 600,
+        "unit": "years",
+        "min": 0,
+        "max": 3000
+      },
+      {
+        "question": "How tall is Mount Everest, in meters?",
+        "answer": 8849,
+        "unit": "meters",
+        "min": 0,
+        "max": 40000
+      }
+    ],
+    "bottom": {
+      "clue": "Carolina's NFL team, winners at Tampa Bay on Nov. 30, 2026; also big black cats",
+      "answer": "Panthers",
+      "alsoAccept": []
+    }
   }
 }
