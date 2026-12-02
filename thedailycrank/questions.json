@@ -2235,5 +2235,87 @@
       "answer": "Panthers",
       "alsoAccept": []
     }
+  },
+  "2026-12-02": {
+    "surface": [
+      {
+        "topic": "Music",
+        "question": "Alicia Keys, set to open Super Bowl LXI's pregame, broke out with which 2001 single?",
+        "answer": "\"Fallin'\"",
+        "wrong": [
+          "\"Irreplaceable\"",
+          "\"Umbrella\"",
+          "\"Un-Break My Heart\""
+        ]
+      },
+      {
+        "topic": "Movies",
+        "question": "*Star Wars: Starfighter* director Shawn Levy also directed which 2024 Marvel film?",
+        "answer": "*Deadpool & Wolverine*",
+        "wrong": [
+          "*Captain America: Brave New World*",
+          "*The Marvels*",
+          "*Eternals*"
+        ]
+      },
+      {
+        "topic": "Science",
+        "question": "Pykrete, the WWII material that inspired a new \"super ice,\" is ice mixed with what?",
+        "answer": "Sawdust",
+        "wrong": [
+          "Sand",
+          "Salt",
+          "Gravel"
+        ]
+      },
+      {
+        "topic": "Geography",
+        "question": "A 7.4 earthquake struck Alaska's Aleutians in November 2026. What is Alaska's capital?",
+        "answer": "Juneau",
+        "wrong": [
+          "Anchorage",
+          "Fairbanks",
+          "Sitka"
+        ]
+      },
+      {
+        "topic": "TV",
+        "question": "Claire Foy played the young Queen Elizabeth II in which series?",
+        "answer": "*The Crown*",
+        "wrong": [
+          "*Victoria*",
+          "*The Tudors*",
+          "*Wolf Hall*"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "Counting the lockout that began Dec. 2, 2026, how many work stoppages has MLB had?",
+        "answer": 10,
+        "unit": "stoppages",
+        "min": 0,
+        "max": 50
+      },
+      {
+        "question": "The supernova behind remnant Pa 30 was seen from Earth about how many years ago?",
+        "answer": 845,
+        "unit": "years",
+        "min": 0,
+        "max": 4000
+      },
+      {
+        "question": "How many Academy Awards did *The Sound of Music* win?",
+        "answer": 5,
+        "unit": "Oscars",
+        "min": 0,
+        "max": 25
+      }
+    ],
+    "bottom": {
+      "clue": "NASA's Europa ___, flying past Earth this month; also a fast sailing ship",
+      "answer": "Clipper",
+      "alsoAccept": []
+    }
   }
 }
