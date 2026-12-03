@@ -2317,5 +2317,87 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-03": {
+    "surface": [
+      {
+        "topic": "Music",
+        "question": "Calvin Harris, whose \"One Kiss\" with Dua Lipa passed 1 billion YouTube views in December 2026, is from which country?",
+        "answer": "Scotland",
+        "wrong": [
+          "England",
+          "Ireland",
+          "Wales"
+        ]
+      },
+      {
+        "topic": "Sports",
+        "question": "Von Miller, claimed off waivers by the Giants in December 2026, was Super Bowl 50 MVP with which team?",
+        "answer": "Denver Broncos",
+        "wrong": [
+          "Buffalo Bills",
+          "Los Angeles Rams",
+          "Carolina Panthers"
+        ]
+      },
+      {
+        "topic": "Books",
+        "question": "In *Pride and Prejudice*, getting a new adaptation, Elizabeth Bennet marries whom?",
+        "answer": "Mr. Darcy",
+        "wrong": [
+          "Mr. Bingley",
+          "Mr. Wickham",
+          "Mr. Collins"
+        ]
+      },
+      {
+        "topic": "Movies",
+        "question": "In *Voltron*, getting a live-action film, the giant robot is formed from five robot what?",
+        "answer": "Lions",
+        "wrong": [
+          "Dragons",
+          "Cars",
+          "Dinosaurs"
+        ]
+      },
+      {
+        "topic": "Science",
+        "question": "The name \"El Niño\" translates from Spanish as what?",
+        "answer": "The boy",
+        "wrong": [
+          "The girl",
+          "The storm",
+          "The heat"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "The Progress 97 cargo ship that reached the ISS in November 2026 carried about how many tons of supplies?",
+        "answer": 3,
+        "unit": "tons",
+        "min": 0,
+        "max": 15
+      },
+      {
+        "question": "Kentucky rallied from how many points down to upset No. 2 Virginia in December 2026?",
+        "answer": 15,
+        "unit": "points",
+        "min": 0,
+        "max": 70
+      },
+      {
+        "question": "About how tall is the 2026 Rockefeller Center Christmas tree, in feet?",
+        "answer": 76,
+        "unit": "feet",
+        "min": 0,
+        "max": 350
+      }
+    ],
+    "bottom": {
+      "clue": "Utah's NHL team; also an adjective meaning enormous",
+      "answer": "Mammoth",
+      "alsoAccept": []
+    }
   }
 }
