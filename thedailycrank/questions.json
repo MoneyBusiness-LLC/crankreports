@@ -2317,5 +2317,87 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-04": {
+    "surface": [
+      {
+        "topic": "Sports",
+        "question": "Klay Thompson moved to third on the NBA's career 3-pointers list in December 2026. Who holds the record?",
+        "answer": "Stephen Curry",
+        "wrong": [
+          "Ray Allen",
+          "James Harden",
+          "Reggie Miller"
+        ]
+      },
+      {
+        "topic": "Sports",
+        "question": "Tiger Woods, who returned to competition in December 2026, played college golf at which school?",
+        "answer": "Stanford",
+        "wrong": [
+          "UCLA",
+          "Arizona State",
+          "Oklahoma State"
+        ]
+      },
+      {
+        "topic": "Movies",
+        "question": "John Wayne was famously nicknamed what?",
+        "answer": "The Duke",
+        "wrong": [
+          "The King",
+          "The Boss",
+          "The Chairman"
+        ]
+      },
+      {
+        "topic": "History",
+        "question": "Which president signed the Homestead Act of 1862?",
+        "answer": "Abraham Lincoln",
+        "wrong": [
+          "Andrew Johnson",
+          "Ulysses S. Grant",
+          "James Buchanan"
+        ]
+      },
+      {
+        "topic": "Music",
+        "question": "LISA, who released a surprise holiday single in December 2026, is a member of which K-pop group?",
+        "answer": "BLACKPINK",
+        "wrong": [
+          "TWICE",
+          "aespa",
+          "NewJeans"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "The Rangers scored how many goals against the Sharks in December 2026, their most in a game since 1998?",
+        "answer": 10,
+        "unit": "goals",
+        "min": 0,
+        "max": 50
+      },
+      {
+        "question": "About how many dollars a year do the Mets pay Bobby Bonilla in deferred salary?",
+        "answer": 1190000,
+        "unit": "dollars",
+        "min": 0,
+        "max": 5000000
+      },
+      {
+        "question": "A recently reported triple-star system \"that should not exist\" is about how many light-years away?",
+        "answer": 28,
+        "unit": "light-years",
+        "min": 0,
+        "max": 120
+      }
+    ],
+    "bottom": {
+      "clue": "Utah's NBA team, which rallied from 21 down to beat the Warriors in December 2026; also a music genre",
+      "answer": "Jazz",
+      "alsoAccept": []
+    }
   }
 }
