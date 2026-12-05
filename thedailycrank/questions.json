@@ -2317,5 +2317,88 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-05": {
+    "surface": [
+      {
+        "topic": "Movies",
+        "question": "Who voices Woody, star of 2026's *Toy Story 5*?",
+        "answer": "Tom Hanks",
+        "wrong": [
+          "Tim Allen",
+          "Billy Crystal",
+          "Robin Williams"
+        ]
+      },
+      {
+        "topic": "Movies",
+        "question": "Brad Bird, director of *The Incredibles* and the new *Ray Gunn*, also directed which Pixar film?",
+        "answer": "*Ratatouille*",
+        "wrong": [
+          "*Finding Nemo*",
+          "*WALL-E*",
+          "*Coco*"
+        ]
+      },
+      {
+        "topic": "TV",
+        "question": "David Jason played Del Boy in which British sitcom?",
+        "answer": "*Only Fools and Horses*",
+        "wrong": [
+          "*Fawlty Towers*",
+          "*Blackadder*",
+          "*Porridge*"
+        ]
+      },
+      {
+        "topic": "TV",
+        "question": "Lisa Bonet played Denise Huxtable on which sitcom?",
+        "answer": "*The Cosby Show*",
+        "wrong": [
+          "*Family Matters*",
+          "*Full House*",
+          "*Diff'rent Strokes*"
+        ]
+      },
+      {
+        "topic": "Space",
+        "question": "The ESA–JAXA BepiColombo mission is now orbiting which planet?",
+        "answer": "Mercury",
+        "wrong": [
+          "Venus",
+          "Mars",
+          "Jupiter"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "How many Super Bowl MVP awards has Tom Brady won?",
+        "answer": 5,
+        "unit": "MVPs",
+        "min": 0,
+        "max": 25
+      },
+      {
+        "question": "Chip Kelly's new deal as Oregon's offensive coordinator is reportedly worth how many million dollars over three years?",
+        "answer": 8.5,
+        "unit": "million dollars",
+        "min": 0,
+        "max": 40,
+        "step": 0.1
+      },
+      {
+        "question": "How many weeks did Carly Rae Jepsen's \"Call Me Maybe\" spend at No. 1 on the Billboard Hot 100?",
+        "answer": 9,
+        "unit": "weeks",
+        "min": 0,
+        "max": 40
+      }
+    ],
+    "bottom": {
+      "clue": "The blue ___, a river fish that can live 130 years; also a lollipop",
+      "answer": "Sucker",
+      "alsoAccept": []
+    }
   }
 }
