@@ -2317,5 +2317,87 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-06": {
+    "surface": [
+      {
+        "topic": "Music",
+        "question": "Katseye, Variety's 2026 Hitmakers Group of the Year, was formed by HYBE and which U.S. label?",
+        "answer": "Geffen Records",
+        "wrong": [
+          "Republic Records",
+          "Atlantic Records",
+          "Columbia Records"
+        ]
+      },
+      {
+        "topic": "Games",
+        "question": "*Fortnite*, which launched its \"next era\" in December 2026, is made by which company?",
+        "answer": "Epic Games",
+        "wrong": [
+          "Riot Games",
+          "Valve",
+          "Activision"
+        ]
+      },
+      {
+        "topic": "Movies",
+        "question": "Jennifer Hudson, who sang for the Pope in December 2026, won an Oscar for which film?",
+        "answer": "*Dreamgirls*",
+        "wrong": [
+          "*Chicago*",
+          "*Ray*",
+          "*Respect*"
+        ]
+      },
+      {
+        "topic": "Movies",
+        "question": "SNL host Amanda Seyfried played which character in *Mean Girls*?",
+        "answer": "Karen Smith",
+        "wrong": [
+          "Regina George",
+          "Gretchen Wieners",
+          "Cady Heron"
+        ]
+      },
+      {
+        "topic": "Sports",
+        "question": "Celtics star Jayson Tatum played college basketball at which school?",
+        "answer": "Duke",
+        "wrong": [
+          "North Carolina",
+          "Kentucky",
+          "Kansas"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "The NFL fined Saints QB Tyler Shough how many thousand dollars for taking a knee after an injury?",
+        "answer": 50,
+        "unit": "thousand dollars",
+        "min": 0,
+        "max": 250
+      },
+      {
+        "question": "Ariana Grande's \"Petal\" became her how-many-th No. 1 on Billboard's Pop Airplay chart?",
+        "answer": 12,
+        "unit": "No. 1s",
+        "min": 0,
+        "max": 60
+      },
+      {
+        "question": "Two bird figurines named archaeology's 2026 \"find of the year\" in Germany are about how many years old?",
+        "answer": 40000,
+        "unit": "years",
+        "min": 0,
+        "max": 200000
+      }
+    ],
+    "bottom": {
+      "clue": "___ Forest, the 2026 ACC football champions; also the trail a boat leaves",
+      "answer": "Wake",
+      "alsoAccept": []
+    }
   }
 }
