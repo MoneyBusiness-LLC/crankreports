@@ -2317,5 +2317,87 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-07": {
+    "surface": [
+      {
+        "topic": "Sports",
+        "question": "Vikings star Justin Jefferson played college football at which school?",
+        "answer": "LSU",
+        "wrong": [
+          "Alabama",
+          "Ohio State",
+          "Clemson"
+        ]
+      },
+      {
+        "topic": "Music",
+        "question": "Lana Del Rey's 2011 breakthrough single was which song?",
+        "answer": "\"Video Games\"",
+        "wrong": [
+          "\"Royals\"",
+          "\"Somebody That I Used to Know\"",
+          "\"Rolling in the Deep\""
+        ]
+      },
+      {
+        "topic": "Space",
+        "question": "NASA's Parker Solar Probe is named after which scientist?",
+        "answer": "Eugene Parker",
+        "wrong": [
+          "Edwin Hubble",
+          "Carl Sagan",
+          "James Van Allen"
+        ]
+      },
+      {
+        "topic": "TV",
+        "question": "In Prime Video's *Fallout*, Walton Goggins plays which character?",
+        "answer": "The Ghoul",
+        "wrong": [
+          "Lucy MacLean",
+          "Maximus",
+          "The Overseer"
+        ]
+      },
+      {
+        "topic": "Games",
+        "question": "Who created and hosts The Game Awards?",
+        "answer": "Geoff Keighley",
+        "wrong": [
+          "Hideo Kojima",
+          "Shigeru Miyamoto",
+          "Todd Howard"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "Dusty Baker, elected to the Hall of Fame in December 2026, won how many regular-season games as a manager?",
+        "answer": 2183,
+        "unit": "wins",
+        "min": 0,
+        "max": 10000
+      },
+      {
+        "question": "Cliff Richard became the oldest male solo act to top the U.K. albums chart at what age?",
+        "answer": 86,
+        "unit": "years old",
+        "min": 0,
+        "max": 350
+      },
+      {
+        "question": "Titans QB Cam Ward threw for how many yards against the Commanders in December 2026?",
+        "answer": 285,
+        "unit": "yards",
+        "min": 0,
+        "max": 1200
+      }
+    ],
+    "bottom": {
+      "clue": "Bruce Bochy's three-time World Series champs from San Francisco; also mythical huge beings",
+      "answer": "Giants",
+      "alsoAccept": []
+    }
   }
 }
