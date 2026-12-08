@@ -2317,5 +2317,87 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-08": {
+    "surface": [
+      {
+        "topic": "Music",
+        "question": "Mariah Carey, set to sing the 2027 Super Bowl anthem, first released \"All I Want for Christmas Is You\" in which year?",
+        "answer": "1994",
+        "wrong": [
+          "1989",
+          "1999",
+          "2004"
+        ]
+      },
+      {
+        "topic": "Space",
+        "question": "The Orion Nebula, imaged by NASA's new Roman telescope in December 2026, lies in which part of the Orion constellation?",
+        "answer": "His sword",
+        "wrong": [
+          "His belt",
+          "His shield",
+          "His head"
+        ]
+      },
+      {
+        "topic": "Movies",
+        "question": "Chris Hemsworth's Thor wields a hammer called what?",
+        "answer": "Mjolnir",
+        "wrong": [
+          "Gungnir",
+          "Excalibur",
+          "Durendal"
+        ]
+      },
+      {
+        "topic": "Games",
+        "question": "*World of Warcraft* is set in which fictional world?",
+        "answer": "Azeroth",
+        "wrong": [
+          "Tamriel",
+          "Hyrule",
+          "Middle-earth"
+        ]
+      },
+      {
+        "topic": "Toys",
+        "question": "Lego, now shipping 3D-printed parts, is headquartered in which country?",
+        "answer": "Denmark",
+        "wrong": [
+          "Sweden",
+          "Germany",
+          "Netherlands"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "Scottie Barnes tied the Raptors' franchise record with how many points in December 2026?",
+        "answer": 54,
+        "unit": "points",
+        "min": 0,
+        "max": 250
+      },
+      {
+        "question": "Uranus spins on its side with an axial tilt of about how many degrees?",
+        "answer": 98,
+        "unit": "degrees",
+        "min": 0,
+        "max": 400
+      },
+      {
+        "question": "Deel's $10,000-a-month ice cream tasting job drew more than how many applicants?",
+        "answer": 350000,
+        "unit": "applicants",
+        "min": 0,
+        "max": 1500000
+      }
+    ],
+    "bottom": {
+      "clue": "New Jersey's NHL team, which scored 9 against the Rangers in December 2026; also evil spirits",
+      "answer": "Devils",
+      "alsoAccept": []
+    }
   }
 }
