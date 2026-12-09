@@ -2317,5 +2317,87 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-09": {
+    "surface": [
+      {
+        "topic": "TV",
+        "question": "Ziva David, returning to *NCIS: Origins*, worked for which intelligence agency before NCIS?",
+        "answer": "Mossad",
+        "wrong": [
+          "MI6",
+          "CIA",
+          "KGB"
+        ]
+      },
+      {
+        "topic": "Games",
+        "question": "*Ghost of Tsushima*, getting an anime, is set during the Mongol invasion of which country?",
+        "answer": "Japan",
+        "wrong": [
+          "Korea",
+          "China",
+          "Vietnam"
+        ]
+      },
+      {
+        "topic": "Music",
+        "question": "Phil Collins, celebrated at the 2026 Rock & Roll Hall of Fame ceremony, was the drummer and later singer of which band?",
+        "answer": "Genesis",
+        "wrong": [
+          "Yes",
+          "The Police",
+          "Queen"
+        ]
+      },
+      {
+        "topic": "Space",
+        "question": "Enceladus, which may make alien life easier to find, orbits which planet?",
+        "answer": "Saturn",
+        "wrong": [
+          "Jupiter",
+          "Uranus",
+          "Neptune"
+        ]
+      },
+      {
+        "topic": "Science",
+        "question": "The IceCube neutrino observatory is buried in the ice at which location?",
+        "answer": "The South Pole",
+        "wrong": [
+          "Greenland",
+          "Alaska",
+          "Siberia"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "Houston's Dedan Thomas scored how many points in a December 2026 win over Alabama?",
+        "answer": 26,
+        "unit": "points",
+        "min": 0,
+        "max": 120
+      },
+      {
+        "question": "Ford recalled more than how many vehicles over engine-fire risk in December 2026?",
+        "answer": 56000,
+        "unit": "vehicles",
+        "min": 0,
+        "max": 250000
+      },
+      {
+        "question": "Slavia Prague scored how many goals against Bayern Munich in a December 2026 Champions League upset?",
+        "answer": 5,
+        "unit": "goals",
+        "min": 0,
+        "max": 25
+      }
+    ],
+    "bottom": {
+      "clue": "San Antonio's NBA team, headed to the NBA Cup final; also what riders dig into a horse's sides",
+      "answer": "Spurs",
+      "alsoAccept": []
+    }
   }
 }
