@@ -2317,5 +2317,88 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-10": {
+    "surface": [
+      {
+        "topic": "Movies",
+        "question": "Robert Eggers, whose *Werwulf* drew first reactions in December 2026, directed which 2024 vampire film?",
+        "answer": "*Nosferatu*",
+        "wrong": [
+          "*Abigail*",
+          "*Salem's Lot*",
+          "*Renfield*"
+        ]
+      },
+      {
+        "topic": "Movies",
+        "question": "In the *Godzilla x Kong* films, Kong comes from which island?",
+        "answer": "Skull Island",
+        "wrong": [
+          "Monster Island",
+          "Isla Nublar",
+          "Infant Island"
+        ]
+      },
+      {
+        "topic": "Music",
+        "question": "Lil Wayne, set to headline the 2027 NBA All-Star music fest, is from which city?",
+        "answer": "New Orleans",
+        "wrong": [
+          "Atlanta",
+          "Houston",
+          "Memphis"
+        ]
+      },
+      {
+        "topic": "Sports",
+        "question": "The National Finals Rodeo is held each December in which city?",
+        "answer": "Las Vegas",
+        "wrong": [
+          "Denver",
+          "Cheyenne",
+          "Calgary"
+        ]
+      },
+      {
+        "topic": "TV",
+        "question": "Who hosts *Wheel of Fortune*, as of December 2026?",
+        "answer": "Ryan Seacrest",
+        "wrong": [
+          "Pat Sajak",
+          "Ken Jennings",
+          "Steve Harvey"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "Kylian Mbappé's Champions League scoring streak reached how many straight games in December 2026?",
+        "answer": 8,
+        "unit": "games",
+        "min": 0,
+        "max": 40
+      },
+      {
+        "question": "NASA says its activities generated more than how many billion dollars in total U.S. economic output?",
+        "answer": 73.7,
+        "unit": "billion dollars",
+        "min": 0,
+        "max": 300,
+        "step": 0.1
+      },
+      {
+        "question": "AI-driven attacks hit the unemployment systems of at least how many U.S. states in December 2026?",
+        "answer": 17,
+        "unit": "states",
+        "min": 0,
+        "max": 80
+      }
+    ],
+    "bottom": {
+      "clue": "Untitled ___ Game, pulled from Xbox in December 2026; also a silly person",
+      "answer": "Goose",
+      "alsoAccept": []
+    }
   }
 }
