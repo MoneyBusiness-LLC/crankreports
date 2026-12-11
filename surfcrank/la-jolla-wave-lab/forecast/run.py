@@ -25,8 +25,10 @@ for t, parts in waves:
         "time": t.isoformat(),
         # Hb is the average of the biggest third of breakers; ~1.27x that is the biggest 10%.
         "surf_ft": [round(total * FT, 1), round(total * 1.27 * FT, 1)],
-        "swells": [{"hs_ft": round(hs * FT, 1), "tp_s": round(tp, 1), "dir": round(d),
-                    "surf_ft": round(hb * FT, 1)} for (hs, tp, d), hb in zip(parts, per)],
+        "swells": [{"kind": kind, "hs_ft": round(hs * FT, 1), "tp_s": round(tp, 1), "dir": round(d),
+                    "surf_ft": round(hb * FT, 1), "power_kw_m": round(surf.wave_power(hs, tp), 1)}
+                   for (hs, tp, d, kind), hb in zip(parts, per)],
+        "power_kw_m": round(sum(surf.wave_power(hs, tp) for hs, tp, *_ in parts), 1),   # offshore, all swells
         "tide_ft": tide.get(t),
         "wind": w and {"mph": round(w[0]), "dir": w[1], "type": surf.wind_type(w[1])},
     })
