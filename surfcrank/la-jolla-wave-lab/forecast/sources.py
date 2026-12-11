@@ -43,8 +43,8 @@ def latest_cycle(last_hour):
 
 
 def waves(cycle, hours, lat, lon):
-    """For each forecast hour: (time, [(Hs m, Tp s, dir_from deg), ...]) at the grid point.
-    Partitions = up to 3 swells + the local wind sea."""
+    """For each forecast hour: (time, [(Hs m, Tp s, dir_from deg, kind), ...]) at the grid point.
+    Partitions = up to 3 swells (kind "swell") + the local wind sea (kind "wind sea")."""
     out = []
     CACHE.mkdir(parents=True, exist_ok=True)
     for h in hours:
@@ -57,9 +57,9 @@ def waves(cycle, hours, lat, lon):
             f.flush()
             dss = cfgrib.open_datasets(f.name, backend_kwargs={"indexpath": ""})
             p = xr.merge(dss).sel(latitude=lat, longitude=lon % 360, method="nearest")
-            parts = [(p.shts[i], p.mpts[i], p.swdir[i]) for i in range(3)]  # swells
-            parts.append((p.shww, p.mpww, p.wvdir))                          # wind sea
-            parts = [tuple(float(v) for v in x) for x in parts]
+            parts = [(p.shts[i], p.mpts[i], p.swdir[i], "swell") for i in range(3)]
+            parts.append((p.shww, p.mpww, p.wvdir, "wind sea"))
+            parts = [(float(h), float(t), float(d), kind) for h, t, d, kind in parts]
             parts = [x for x in parts if not math.isnan(x[0]) and x[0] > 0.05]
         cached.write_text(json.dumps(parts))
         out.append((cycle + timedelta(hours=h), parts))

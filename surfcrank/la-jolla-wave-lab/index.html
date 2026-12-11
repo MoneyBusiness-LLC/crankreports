@@ -58,7 +58,17 @@ h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;line-heig
 .stat:first-child{border-left:0}
 .stat b{display:block;font:600 clamp(22px,2.6vw,30px)/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
 .stat:first-child b{color:var(--acc)}
-.stat span{font-size:13px;color:var(--mut)}
+.stat span,.stat small{font-size:13px;color:var(--mut)}
+.stat small{display:block}
+.swells{border-top:1px solid var(--line);padding:10px 14px 12px;font-size:14px;overflow-x:auto}
+.swells:empty{display:none}
+.swells table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.swells caption{text-align:left;font-size:13px;color:var(--mut);padding-bottom:4px}
+.swells th{font-weight:500;color:var(--mut);text-align:right;padding:3px 0 3px 12px;font-size:13px}
+.swells td{text-align:right;padding:3px 0 3px 12px;border-top:1px solid var(--line);white-space:nowrap}
+.swells th:first-child,.swells td:first-child{text-align:left;padding-left:0}
+.swells tr.drawn td:first-child{color:var(--acc);font-weight:600}
+.swells tfoot td{font-weight:600}
 @media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}.fig{height:54vh;min-height:320px}}
 </style>
@@ -73,10 +83,11 @@ h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;line-heig
  </div>
  <div class="stats">
   <div class="stat"><span>Breaking height (sandbar peak)</span><b id="sH">–</b></div>
-  <div class="stat"><span id="sXi">Breaker type</span><b id="sT">–</b></div>
+  <div class="stat"><span>Swell period</span><b id="sT">–</b><small id="sXi"></small></div>
   <div class="stat"><span id="sD">Break zone</span><b id="sX">–</b></div>
-  <div class="stat"><span id="sW">Wind</span><b id="sC">–</b></div>
+  <div class="stat"><span>Wind conditions</span><b id="sC">–</b><small id="sW"></small></div>
  </div>
+ <div class="swells" id="swells"></div>
 </section>
 
 <style>
@@ -335,18 +346,18 @@ function recompute(){
 }
 
 function readout(th0){
- if(Math.abs(th0)>1.35){$('sH').textContent='Flat';$('sT').textContent='Blocked';$('sXi').textContent='Swell angle misses the beach';$('sX').textContent='–';$('sD').textContent='Break zone';}
+ $('sT').textContent=(+P.t).toFixed(1).replace(/\.0$/,'')+' s';
+ $('sXi').textContent='from '+Math.round(P.d)+'° '+compass(P.d);
+ if(Math.abs(th0)>1.35){$('sH').textContent='Flat';$('sX').textContent='Blocked';$('sD').textContent='Swell angle misses the beach';}
  else if(R0.broke){
   const ft=R0.Hb*3.2808;
   $('sH').textContent=ft.toFixed(1)+' ft';
-  $('sT').textContent=R0.xi<0.4?'Spilling':R0.xi<2?'Plunging':'Surging';
-  $('sXi').textContent='Breaker type · ξ '+R0.xi.toFixed(2);
   $('sX').textContent=Math.round(R0.xb)+' m out';
   $('sD').textContent='Breaks in '+(R0.hb*3.2808).toFixed(1)+' ft of water';
  }
  const k=P.ws<4?'Glassy':offs>2?'Clean':offs<-3?(P.ws>12?'Blown out':'Bumpy'):'Textured';
  $('sC').textContent=k;
- $('sW').textContent=Math.round(P.ws)+' kt '+(P.ws<4?'light':windKind(P.wd));
+ $('sW').textContent=Math.round(P.ws)+' kt '+(P.ws<4?'light':windKind(P.wd));   // under "Wind conditions"
  if(nowOn){$('sH').textContent=nowSurf;$('sH').title='3D scene breaking height '+(R0.Hb*3.2808).toFixed(2)+' ft';$('sH').previousElementSibling.textContent='Surf height (forecast)'}
  else $('sH').previousElementSibling.textContent='Breaking height (sandbar peak)';
 }
@@ -436,11 +447,11 @@ ro.observe(fig);
 // inputs
 let pending=false;
 const changed=()=>{showVals();if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;recompute()})}};
-CTL.forEach(c=>$('c-'+c.id).addEventListener('input',e=>{P[c.id]=+e.target.value;nowOn=false;$('nowtag').textContent='';$('presets').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));changed()}));
+CTL.forEach(c=>$('c-'+c.id).addEventListener('input',e=>{P[c.id]=+e.target.value;nowOn=false;$('nowtag').textContent='';$('swells').textContent='';$('presets').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));changed()}));
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=PRESETS[+b.dataset.i];
  $('presets').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
  if(s.now){applyNow();return}
- nowOn=false;$('nowtag').textContent='';
+ nowOn=false;$('nowtag').textContent='';$('swells').textContent='';
  Object.assign(P,s.p);CTL.forEach(c=>$('c-'+c.id).value=P[c.id]);changed()});
 
 setLight('dawn');recompute();
@@ -461,7 +472,7 @@ function nowConditions(t){
  const sw=hr.swells.reduce((a,b)=>(b.surf_ft>a.surf_ft||(b.surf_ft===a.surf_ft&&b.hs_ft>a.hs_ft))?b:a,{surf_ft:-1,hs_ft:0,tp_s:12,dir:270});
  const th=(fc.tide_hourly||[]).map(x=>Date.parse(x.time)),tide=interp(th,(fc.tide_hourly||[]).map(x=>x.ft),t);
  const mph=interp(ts,H.map(h=>h.wind?h.wind.mph:0),t);
- return {lo,hi:interp(ts,H.map(h=>h.surf_ft[1]),t),sw,n:hr.swells.length,
+ return {lo,hi:interp(ts,H.map(h=>h.surf_ft[1]),t),sw,n:hr.swells.length,hr,
   tide:tide!==null?tide:interp(ts,H.map(h=>h.tide_ft),t),kt:(mph||0)*0.869,wd:hr.wind&&hr.wind.dir!=null?hr.wind.dir:null};
 }
 // The scene has its own wave physics, so search for the offshore height whose breaking height
@@ -484,9 +495,20 @@ function applyNow(){
  const hour=+new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',hour12:false}).format(t);
  const lk=hour<10?'dawn':hour<16?'noon':'dusk';
  if(lk!==lastLight){lastLight=lk;$('lights').querySelector(`[data-l=${lk}]`).click()}
+ renderSwells(c.hr,c.sw);
  $('nowtag').innerHTML=`<b>Now · ${PT.format(t)}</b> · forecast surf ${nowSurf} · tide ${c.tide.toFixed(1)} ft · wind ${Math.round(c.kt)} kt · `+
   `main swell ${c.sw.hs_ft} ft ${c.sw.tp_s} s from ${c.sw.dir}°${c.n>1?` (of ${c.n})`:''}`;
  return true;
+}
+// Table of every wave component in the forecast hour; the one drawn in 3D is highlighted.
+function renderSwells(hr,drawn){
+ const pw=x=>x==null?'–':x.toFixed(1)+' kW/m';
+ const rows=hr.swells.slice().sort((a,b)=>b.surf_ft-a.surf_ft||b.hs_ft-a.hs_ft).map(s=>
+  `<tr${s===drawn?' class="drawn"':''}><td>${s.kind==='wind sea'?'Wind sea':'Swell'}${s===drawn?' · drawn':''}</td>`+
+  `<td>${s.hs_ft.toFixed(1)} ft</td><td>${s.tp_s} s</td><td>${s.dir}° ${compass(s.dir)}</td><td>${s.surf_ft.toFixed(1)} ft</td><td>${pw(s.power_kw_m)}</td></tr>`).join('');
+ $('swells').innerHTML=`<table><caption>All wave components, forecast for ${PT.format(new Date(hr.time))}</caption>`+
+  `<thead><tr><th>Component</th><th>Height offshore</th><th>Period</th><th>From</th><th>Surf it makes</th><th>Wave power</th></tr></thead>`+
+  `<tbody>${rows}</tbody><tfoot><tr><td>Total</td><td></td><td></td><td></td><td>${hr.surf_ft[0].toFixed(1)}–${hr.surf_ft[1].toFixed(1)} ft</td><td>${pw(hr.power_kw_m)}</td></tr></tfoot></table>`;
 }
 function loadForecast(){
  getForecast().then(f=>{

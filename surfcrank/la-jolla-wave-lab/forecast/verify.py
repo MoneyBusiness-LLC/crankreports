@@ -22,7 +22,7 @@ while cycle < now - timedelta(hours=6):
     for t, parts in sources.waves(cycle, [0, 3], *sources.WAVE_POINT):
         if t in obs:   # buoy reports at :00 and :30, so model hours match exactly
             rows.append({"time": t.isoformat(), "buoy_m": round(obs[t], 2),
-                         "offshore_m": round(math.sqrt(sum(hs ** 2 for hs, _, _ in parts)), 2),
+                         "offshore_m": round(math.sqrt(sum(hs ** 2 for hs, *_ in parts)), 2),
                          "nearshore_m": round(surf.nearshore_hs(parts), 2)})
     cycle += timedelta(hours=6)
 
