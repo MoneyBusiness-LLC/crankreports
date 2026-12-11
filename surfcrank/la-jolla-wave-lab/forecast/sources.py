@@ -43,7 +43,7 @@ def latest_cycle(last_hour):
 
 
 def waves(cycle, hours, lat, lon):
-    """For each forecast hour: (time, [(Hs m, Tp s, dir_from deg, kind), ...]) at the grid point.
+    """For each forecast hour: (time, [(Hs m, mean period s, dir_from deg, kind), ...]) at the grid point.
     Partitions = up to 3 swells (kind "swell") + the local wind sea (kind "wind sea")."""
     out = []
     CACHE.mkdir(parents=True, exist_ok=True)

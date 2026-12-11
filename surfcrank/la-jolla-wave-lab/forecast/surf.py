@@ -2,13 +2,15 @@
 
 Input: the wave model (GFS-Wave) describes the sea ~8 km offshore as a few "partitions",
 separate wave trains that overlap, e.g. a long-period NW groundswell plus a short local
-wind sea. Each partition is a tuple (Hs, Tp, dir_from, kind):
+wind sea. Each partition is a tuple (Hs, T, dir_from, kind):
   Hs        significant wave height, m (average height of the biggest third of waves)
-  Tp        peak period, s (time between wave crests)
+  T         mean period of the partition, s (time between wave crests). NOAA's files give
+            the MEAN period, not the peak period a buoy reports; for a clean groundswell the
+            two are close, for a broad, messy sea the mean is a bit shorter.
   dir_from  compass direction the waves come FROM, deg (270 = from due west)
   kind      "swell" or "wind sea" (a label only; the physics below doesn't use it)
 
-Per partition (Hs, Tp, direction):
+Per partition (Hs, T, direction):
   1. Refraction over straight, parallel depth contours: the wave crest turns to face
      the beach and spreads out, so height drops by sqrt(cos(angle off the beach normal)).
   2. Exposure: Point La Jolla and the canyons shelter the beach from some directions.
@@ -84,7 +86,7 @@ def nearshore(hs, dir_from):
     return hs * math.sqrt(math.cos(theta)) * exposure(dir_from)
 
 
-def breaking_height(hs, tp, dir_from):
+def breaking_height(hs, period, dir_from):
     """Significant breaking height (m) for one partition: Komar-Gaughan (1972).
 
         Hb = 0.39 * g^(1/5) * (T * H0^2)^(2/5)
@@ -97,9 +99,11 @@ def breaking_height(hs, tp, dir_from):
         height and shoals more, so a 16 s swell breaks bigger than an 8 s swell of
         the same offshore height.
     Units work out to metres: (m/s^2)^0.2 * (s * m^2)^0.4 = m.
+    The formula was fitted with a single representative period; we pass each partition's
+    mean period, which for a broad sea is slightly shorter (so slightly smaller surf).
     Example: 1 m from due west at 12 s -> 1.66 m breakers; at 16 s -> 1.87 m.
     """
-    return 0.39 * G ** 0.2 * (tp * nearshore(hs, dir_from) ** 2) ** 0.4
+    return 0.39 * G ** 0.2 * (period * nearshore(hs, dir_from) ** 2) ** 0.4
 
 
 def nearshore_hs(parts):
@@ -125,11 +129,11 @@ def surf(parts):
     run.py reports total as the low end of the surf range and 1.27 x total as the high
     end (in a typical sea the biggest 10% of waves are ~1.27x the significant height).
     """
-    per = [breaking_height(hs, tp, d) for hs, tp, d, *_ in parts]
+    per = [breaking_height(hs, t, d) for hs, t, d, *_ in parts]
     return math.sqrt(sum(h * h for h in per)), per
 
 
-def wave_power(hs, tp):
+def wave_power(hs, period):
     """Offshore wave power of one partition, kW per metre of wave crest.
 
     The energy the swell carries toward the coast each second, for every metre along
@@ -138,11 +142,12 @@ def wave_power(hs, tp):
     Energy grows with height squared, and longer-period waves travel faster, so they
     deliver it faster: power rises with Hs^2 x period. That's why a small long-period
     groundswell can hit harder than a bigger short-period wind swell.
-    Te is the "energy period"; for typical swell spectra Te ~= 0.9 x Tp (an approximation).
-    Example: 1 m at 12 s -> 5.3 kW/m; 2 m at 16 s -> 28 kW/m.
+    Te is the "energy period", a kind of mean period. We use the partition's mean period
+    from NOAA directly as Te (close enough for a single swell; within ~10%).
+    Example: 1 m at 12 s -> 5.9 kW/m; 2 m at 16 s -> 31 kW/m.
     Unlike heights, powers of separate partitions simply add.
     """
-    return RHO * G ** 2 / (64 * math.pi) * hs ** 2 * 0.9 * tp / 1000
+    return RHO * G ** 2 / (64 * math.pi) * hs ** 2 * period / 1000
 
 
 def wind_type(dir_from):

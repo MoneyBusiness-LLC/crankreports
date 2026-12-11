@@ -22,8 +22,8 @@ h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;line-heig
 /* ?embed: just the 3D view and its readouts, filling the frame (used by the Surfcrank page) */
 .embed .top,.embed .rail,.embed .how{display:none}
 .embed .stage{display:block;padding:0;max-width:none}
-.embed .view{height:100vh;display:flex;flex-direction:column;border:0;border-radius:0}
-.embed .fig{flex:1;height:auto;min-height:0}
+.embed .view{border:0;border-radius:0}
+.embed .fig{height:auto;aspect-ratio:2.15/1;min-height:300px}
 </style>
 <script>if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('embed')</script>
 </head><body>
@@ -60,8 +60,12 @@ h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;line-heig
 .stat:first-child b{color:var(--acc)}
 .stat span,.stat small{font-size:13px;color:var(--mut)}
 .stat small{display:block}
-.swells{border-top:1px solid var(--line);padding:10px 14px 12px;font-size:14px;overflow-x:auto}
+.swells{border-top:1px solid var(--line);font-size:14px}
 .swells:empty{display:none}
+.swells summary{cursor:pointer;padding:10px 14px;color:var(--mut);font-size:14px}
+.swells summary:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.swells .more{padding:0 14px 12px;overflow-x:auto}
+.swells .line{margin:0 0 8px;font-size:14px}
 .swells table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .swells caption{text-align:left;font-size:13px;color:var(--mut);padding-bottom:4px}
 .swells th{font-weight:500;color:var(--mut);text-align:right;padding:3px 0 3px 12px;font-size:13px}
@@ -469,7 +473,11 @@ function nowConditions(t){
  const H=fc.hours,ts=H.map(h=>Date.parse(h.time));
  const lo=interp(ts,H.map(h=>h.surf_ft[0]),t);if(lo===null)return null;
  const hr=H.reduce((a,b,i)=>Math.abs(ts[i]-t)<Math.abs(Date.parse(a.time)-t)?b:a);   // nearest hour
- const sw=hr.swells.reduce((a,b)=>(b.surf_ft>a.surf_ft||(b.surf_ft===a.surf_ft&&b.hs_ft>a.hs_ft))?b:a,{surf_ft:-1,hs_ft:0,tp_s:12,dir:270});
+ // Draw the swell a surfer would call "the swell": the biggest-surf component with a period of
+ // 8 s or more. Shorter components are chop riding on top; draw one only if nothing longer reaches the beach.
+ const top=list=>list.reduce((a,b)=>(b.surf_ft>a.surf_ft||(b.surf_ft===a.surf_ft&&b.hs_ft>a.hs_ft))?b:a,{surf_ft:-1,hs_ft:0,tp_s:12,dir:270});
+ const long=hr.swells.filter(s=>s.tp_s>=8&&s.surf_ft>0);
+ const sw=top(long.length?long:hr.swells);
  const th=(fc.tide_hourly||[]).map(x=>Date.parse(x.time)),tide=interp(th,(fc.tide_hourly||[]).map(x=>x.ft),t);
  const mph=interp(ts,H.map(h=>h.wind?h.wind.mph:0),t);
  return {lo,hi:interp(ts,H.map(h=>h.surf_ft[1]),t),sw,n:hr.swells.length,hr,
@@ -495,20 +503,24 @@ function applyNow(){
  const hour=+new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',hour12:false}).format(t);
  const lk=hour<10?'dawn':hour<16?'noon':'dusk';
  if(lk!==lastLight){lastLight=lk;$('lights').querySelector(`[data-l=${lk}]`).click()}
- renderSwells(c.hr,c.sw);
- $('nowtag').innerHTML=`<b>Now · ${PT.format(t)}</b> · forecast surf ${nowSurf} · tide ${c.tide.toFixed(1)} ft · wind ${Math.round(c.kt)} kt · `+
-  `main swell ${c.sw.hs_ft} ft ${c.sw.tp_s} s from ${c.sw.dir}°${c.n>1?` (of ${c.n})`:''}`;
+ renderSwells(c);
+ $('nowtag').innerHTML=`<b>Now · ${PT.format(t)}</b> · forecast surf ${nowSurf}`;
  return true;
 }
-// Table of every wave component in the forecast hour; the one drawn in 3D is highlighted.
-function renderSwells(hr,drawn){
+// Dropdown (closed by default): tide, wind and a table of every wave component in the forecast
+// hour, with the one drawn in 3D highlighted. Keeps its open/closed state when it refreshes.
+function renderSwells(c){
+ const hr=c.hr,drawn=c.sw,open=!!$('swells').querySelector('details[open]');
  const pw=x=>x==null?'–':x.toFixed(1)+' kW/m';
  const rows=hr.swells.slice().sort((a,b)=>b.surf_ft-a.surf_ft||b.hs_ft-a.hs_ft).map(s=>
   `<tr${s===drawn?' class="drawn"':''}><td>${s.kind==='wind sea'?'Wind sea':'Swell'}${s===drawn?' · drawn':''}</td>`+
   `<td>${s.hs_ft.toFixed(1)} ft</td><td>${s.tp_s} s</td><td>${s.dir}° ${compass(s.dir)}</td><td>${s.surf_ft.toFixed(1)} ft</td><td>${pw(s.power_kw_m)}</td></tr>`).join('');
- $('swells').innerHTML=`<table><caption>All wave components, forecast for ${PT.format(new Date(hr.time))}</caption>`+
-  `<thead><tr><th>Component</th><th>Height offshore</th><th>Period</th><th>From</th><th>Surf it makes</th><th>Wave power</th></tr></thead>`+
-  `<tbody>${rows}</tbody><tfoot><tr><td>Total</td><td></td><td></td><td></td><td>${hr.surf_ft[0].toFixed(1)}–${hr.surf_ft[1].toFixed(1)} ft</td><td>${pw(hr.power_kw_m)}</td></tr></tfoot></table>`;
+ $('swells').innerHTML=`<details${open?' open':''}><summary>More: tide, wind and all ${hr.swells.length} wave components</summary><div class="more">`+
+  `<p class="line">Tide ${c.tide.toFixed(1)} ft above MLLW · wind ${Math.round(c.kt)} kt${c.wd===null?'':' from '+Math.round(c.wd)+'° '+compass(c.wd)} · `+
+  `the 3D view draws the main swell (8 s or longer) and matches the forecast surf height, which includes all components</p>`+
+  `<table><caption>All wave components, forecast for ${PT.format(new Date(hr.time))}</caption>`+
+  `<thead><tr><th>Component</th><th>Height offshore</th><th>Mean period</th><th>From</th><th>Surf it makes</th><th>Wave power</th></tr></thead>`+
+  `<tbody>${rows}</tbody><tfoot><tr><td>Total</td><td></td><td></td><td></td><td>${hr.surf_ft[0].toFixed(1)}–${hr.surf_ft[1].toFixed(1)} ft</td><td>${pw(hr.power_kw_m)}</td></tr></tfoot></table></div></details>`;
 }
 function loadForecast(){
  getForecast().then(f=>{
@@ -530,5 +542,7 @@ const loop=now=>{const dt=Math.min(0.05,(now-last)/1000);last=now;
 frame(0);requestAnimationFrame(loop);
 }
 }
+if(document.documentElement.classList.contains('embed')&&parent!==window)
+ new ResizeObserver(()=>parent.postMessage({waveLabHeight:document.documentElement.scrollHeight},location.origin)).observe(document.body);
 </script>
 </body></html>
