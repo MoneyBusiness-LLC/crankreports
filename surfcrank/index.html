@@ -167,20 +167,6 @@
   }
   .tip span { color: var(--ink-2); }
 
-  .takes {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 16px;
-    margin-top: 32px;
-  }
-  .take {
-    padding: 16px;
-    border: 1px solid var(--rule);
-    border-radius: 8px;
-  }
-  .take h2 { font-size: 16px; font-weight: 600; }
-  .take p { margin-top: 2px; color: var(--ink-2); font-size: 15px; }
-
   .area { margin-top: 32px; }
   .area h2 { font-size: 16px; font-weight: 600; }
   .area p { margin-top: 2px; color: var(--ink-2); font-size: 15px; }
@@ -273,17 +259,6 @@
     </section>
   </div>
 
-  <section class="takes" aria-label="Takes on the current surf">
-    <article class="take">
-      <h2>Jon's take:</h2>
-      <p id="take-jon">No take yet.</p>
-    </article>
-    <article class="take">
-      <h2>Kat's take:</h2>
-      <p id="take-kat">No take yet.</p>
-    </article>
-  </section>
-
   <details id="details">
     <summary>Show data table</summary>
     <div class="table-wrap">
@@ -328,20 +303,13 @@
   var REFRESH_MS = 10 * 60 * 1000;
   var FETCH_TIMEOUT_MS = 20000;
 
-  // Quotes by current wave height, smallest first. The first entry whose
-  // `underFeet` is above the latest reading is used. Example:
-  //   { underFeet: 2, jon: 'Flat.', kat: 'Go for a swim.' },
-  //   { underFeet: Infinity, jon: 'Firing.', kat: 'See you out there.' }
-  var TAKES = [];
-  var NO_TAKE = 'No take yet.';
-
   // CDIP's deployment position for station 201p1.
   var BUOY = [32.86785, -117.26667];
   // OpenStreetMap coastline from Torrey Pines south to Point La Jolla, simplified.
   var COAST_SECTION = [[32.93,-117.26037],[32.92452,-117.25957],[32.91908,-117.25929],[32.91465,-117.25863],[32.914,-117.25873],[32.91362,-117.25828],[32.91087,-117.25692],[32.90848,-117.25615],[32.90678,-117.25594],[32.90624,-117.25534],[32.90575,-117.25512],[32.90067,-117.25424],[32.89551,-117.2536],[32.89288,-117.25363],[32.89211,-117.25341],[32.8839,-117.25305],[32.88108,-117.25176],[32.87597,-117.25165],[32.872,-117.25257],[32.8712,-117.25339],[32.87112,-117.25325],[32.8707,-117.25325],[32.86808,-117.25391],[32.86676,-117.25461],[32.86288,-117.25545],[32.86003,-117.25641],[32.85615,-117.25857],[32.85323,-117.26065],[32.85166,-117.26221],[32.85095,-117.26326],[32.85069,-117.26327],[32.85053,-117.26367],[32.84986,-117.26379],[32.84914,-117.26438],[32.84859,-117.26549],[32.84905,-117.26655],[32.84859,-117.26755],[32.84907,-117.2688],[32.84939,-117.26913],[32.84939,-117.26939],[32.84967,-117.26979],[32.85015,-117.27005],[32.85016,-117.27043],[32.8496,-117.2703],[32.84951,-117.27042],[32.8504,-117.27126],[32.85049,-117.27161],[32.85023,-117.27195],[32.85041,-117.27225],[32.85025,-117.27261],[32.85054,-117.27301],[32.85078,-117.27294]];
 
   var el = {};
-  ['value', 'when', 'status', 'ranges', 'chart', 'tip', 'tip-value', 'tip-time', 'note', 'details', 'rows', 'take-jon', 'take-kat',
+  ['value', 'when', 'status', 'ranges', 'chart', 'tip', 'tip-value', 'tip-time', 'note', 'details', 'rows',
    'forecast-chart', 'forecast-note', 'forecast-run']
     .forEach(function (id) { el[id] = document.getElementById(id); });
 
@@ -431,13 +399,6 @@
     unit.textContent = 'ft';
     el.value.appendChild(unit);
     el.when.textContent = 'Measured ' + ago(Date.now() / 1000 - t) + ' · ' + whenFormat.format(new Date(t * 1000));
-    renderTakes(state.feet[i]);
-  }
-
-  function renderTakes(feet) {
-    var take = TAKES.find(function (entry) { return feet < entry.underFeet; }) || {};
-    el['take-jon'].textContent = take.jon || NO_TAKE;
-    el['take-kat'].textContent = take.kat || NO_TAKE;
   }
 
   function setStatus(message, withRetry) {
