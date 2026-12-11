@@ -80,7 +80,8 @@
   .tile .sub { color: var(--ink-2); font-size: 14px; }
   .tile.sim { padding: 0; overflow: hidden; }
   .tile.sim .tile-head { padding: 12px 16px; }
-  .sim iframe { display: block; width: 100%; height: clamp(560px, 88vh, 860px); border: 0; border-top: 1px solid var(--rule); }
+  /* The lab reports its own height (fixed-shape 3D view + readouts + dropdown); 640px until it does. */
+  .sim iframe { display: block; width: 100%; height: 640px; border: 0; border-top: 1px solid var(--rule); }
   @media (max-width: 800px) {
     .tiles { grid-template-columns: minmax(0, 1fr); }
     .tile.span3, .tile.span2 { grid-column: auto; }
@@ -763,6 +764,14 @@
     if (document.hidden) return;
     renderNow();
     if (Date.now() - state.lastFetch >= REFRESH_MS) refresh();
+  });
+
+  // The embedded wave lab posts its height whenever it changes (e.g. its dropdown opens).
+  var lab = document.querySelector('.sim iframe');
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || e.source !== lab.contentWindow) return;
+    var h = e.data && Number(e.data.waveLabHeight);
+    if (h > 0) lab.style.height = Math.ceil(h) + 'px';
   });
 
   initMap();
