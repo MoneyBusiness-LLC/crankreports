@@ -2317,5 +2317,87 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-11": {
+    "surface": [
+      {
+        "topic": "TV",
+        "question": "On *Family Ties*, whose cast reunited at NBC's 100th-anniversary show, Michael J. Fox played which character?",
+        "answer": "Alex P. Keaton",
+        "wrong": [
+          "Marty McFly",
+          "Mike Flaherty",
+          "Steven Keaton"
+        ]
+      },
+      {
+        "topic": "TV",
+        "question": "On *30 Rock*, Tracy Morgan plays which character?",
+        "answer": "Tracy Jordan",
+        "wrong": [
+          "Kenneth Parcell",
+          "Jack Donaghy",
+          "Frank Rossitano"
+        ]
+      },
+      {
+        "topic": "Games",
+        "question": "In *The Witcher*, whose fourth game got a trailer featuring Lady Gaga, the hero is Geralt of where?",
+        "answer": "Rivia",
+        "wrong": [
+          "Novigrad",
+          "Skellige",
+          "Kaer Morhen"
+        ]
+      },
+      {
+        "topic": "Games",
+        "question": "The original *BioShock*, with a new sequel announced at The Game Awards, is set in which underwater city?",
+        "answer": "Rapture",
+        "wrong": [
+          "Columbia",
+          "Atlantis",
+          "City 17"
+        ]
+      },
+      {
+        "topic": "Music",
+        "question": "Post Malone's 2015 breakout single was which song?",
+        "answer": "\"White Iverson\"",
+        "wrong": [
+          "\"Old Town Road\"",
+          "\"Mo Bamba\"",
+          "\"Bad and Boujee\""
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "The Cavaliers lost a December 2026 game to the Heat by how many points, prompting a team meeting?",
+        "answer": 50,
+        "unit": "points",
+        "min": 0,
+        "max": 220
+      },
+      {
+        "question": "NASA says more than how many of its volunteers have co-authored scientific papers?",
+        "answer": 1000,
+        "unit": "volunteers",
+        "min": 0,
+        "max": 5000
+      },
+      {
+        "question": "Madonna's *Confessions II* megamix runs about how many minutes?",
+        "answer": 35,
+        "unit": "minutes",
+        "min": 0,
+        "max": 150
+      }
+    ],
+    "bottom": {
+      "clue": "Oklahoma City's NBA team, winners over Phoenix in December 2026; also the boom after lightning",
+      "answer": "Thunder",
+      "alsoAccept": []
+    }
   }
 }
