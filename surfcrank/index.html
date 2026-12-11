@@ -4,10 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Surfcrank</title>
-<meta name="description" content="Live wave height from the CDIP Scripps Nearshore buoy.">
+<meta name="description" content="La Jolla Shores surf: a 3D simulation of current conditions, a 7-day forecast, and live wave height from the CDIP Scripps Nearshore buoy.">
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uplot@1.6.32/dist/uPlot.min.css"
   integrity="sha384-IfV0B7MIOYuO95kO9G5ySKPz/85zqFNOAs8iy4tkK5zd9izhJAB8b7lHrwYqqmYE" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+  integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
 <style>
   :root {
     --surface: #fcfcfb;
@@ -17,6 +19,7 @@
     --rule: #d6d5cf;
     --wash: #f0efeb;
     --line: #2a78d6;
+    --section: #eb6834;
     --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
 
@@ -29,7 +32,11 @@
       --rule: #474743;
       --wash: #292928;
       --line: #3987e5;
+      --section: #d95926;
     }
+
+    /* OpenStreetMap only serves light tiles, so darken them to match the page. */
+    .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9); }
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -43,7 +50,7 @@
   }
 
   main {
-    max-width: 880px;
+    max-width: 1240px;
     margin: 0 auto;
     padding: clamp(24px, 6vw, 64px) 16px 48px;
   }
@@ -53,7 +60,38 @@
   header h1 { font-size: 16px; font-weight: 600; }
   header p { color: var(--ink-2); font-size: 14px; }
 
-  .now { margin-top: 32px; }
+  /* Tiles: 3D view across the top (3 columns), forecast (2) and buoy (1) below. */
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .tile {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+  }
+  .tile.span3 { grid-column: span 3; }
+  .tile.span2 { grid-column: span 2; }
+  .tile-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+  .tile h2 { font-size: 16px; font-weight: 600; }
+  .tile .sub { color: var(--ink-2); font-size: 14px; }
+  .tile.sim { padding: 0; overflow: hidden; }
+  .tile.sim .tile-head { padding: 12px 16px; }
+  .sim iframe { display: block; width: 100%; height: clamp(380px, 62vh, 640px); border: 0; border-top: 1px solid var(--rule); }
+  @media (max-width: 800px) {
+    .tiles { grid-template-columns: minmax(0, 1fr); }
+    .tile.span3, .tile.span2 { grid-column: auto; }
+  }
+
+  .forecast-chart { position: relative; min-height: 300px; margin-top: 12px; }
+  .forecast-chart .note { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; color: var(--ink-2); font-size: 14px; text-align: center; }
+  .forecast-chart .note:empty { display: none; }
+  .forecast-chart .u-legend { font-size: 13px; color: var(--ink-2); text-align: left; }
+
+  .now { margin-top: 8px; }
   .now .label { font-size: 14px; font-weight: 500; }
   .now .value {
     font-size: clamp(56px, 14vw, 80px);
@@ -68,7 +106,7 @@
   .status:empty { display: none; }
   .status button { margin-left: 8px; }
 
-  .ranges { display: flex; gap: 4px; margin-top: 32px; }
+  .ranges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 16px; }
 
   button {
     min-height: 36px;
@@ -85,7 +123,7 @@
   button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--line); outline-offset: 2px; }
   .status button { border-color: var(--rule); color: var(--ink); }
 
-  .chart { position: relative; margin-top: 16px; height: 340px; }
+  .chart { position: relative; margin-top: 12px; height: 220px; }
   .chart .note {
     position: absolute;
     inset: 0;
@@ -143,6 +181,34 @@
   .take h2 { font-size: 16px; font-weight: 600; }
   .take p { margin-top: 2px; color: var(--ink-2); font-size: 15px; }
 
+  .area { margin-top: 32px; }
+  .area h2 { font-size: 16px; font-weight: 600; }
+  .area p { margin-top: 2px; color: var(--ink-2); font-size: 15px; }
+  #map {
+    position: relative;
+    height: 360px;
+    margin-top: 12px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--wash);
+    font: 13px var(--font);
+  }
+  #map .map-label {
+    padding: 2px 6px;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--surface);
+    box-shadow: none;
+    color: var(--ink);
+    font: 500 12px var(--font);
+  }
+  #map .map-label::before { display: none; }
+  #map .leaflet-control-attribution { background: var(--surface); color: var(--ink-2); }
+  #map .leaflet-control-attribution a { color: inherit; }
+  #map .leaflet-bar a { background: var(--surface); color: var(--ink); border-color: var(--rule); }
+  #map .leaflet-bar a.leaflet-disabled { color: var(--ink-2); background: var(--wash); }
+  .map-note { display: flex; height: 100%; align-items: center; justify-content: center; padding: 16px; color: var(--ink-2); font-size: 14px; text-align: center; }
+
   details { margin-top: 24px; font-size: 14px; }
   summary { cursor: pointer; color: var(--ink-2); padding: 4px 0; }
   .table-wrap { max-height: 320px; margin-top: 8px; overflow-y: auto; border-top: 1px solid var(--grid); }
@@ -159,26 +225,52 @@
 <main>
   <header>
     <h1>Surfcrank</h1>
-    <p>Scripps Nearshore buoy, off La Jolla</p>
+    <p>La Jolla Shores, San Diego</p>
   </header>
 
-  <section class="now" aria-label="Latest reading">
-    <p class="label">Significant wave height</p>
-    <p class="value" id="value">&ndash;</p>
-    <p class="when" id="when">Loading the latest reading&hellip;</p>
-    <p class="status" id="status" role="status"></p>
-  </section>
+  <div class="tiles">
+    <section class="tile span3 sim" aria-labelledby="sim-title">
+      <div class="tile-head">
+        <h2 id="sim-title">Right now, simulated</h2>
+        <p class="sub">3D model driven by the forecast for this hour · <a href="la-jolla-wave-lab/">Open the wave lab</a></p>
+      </div>
+      <iframe src="la-jolla-wave-lab/?embed" title="3D simulation of the waves at La Jolla Shores for the current forecast hour" loading="lazy"></iframe>
+    </section>
 
-  <div class="ranges" id="ranges" role="group" aria-label="Time range">
-    <button type="button" data-hours="24" aria-pressed="false">24h</button>
-    <button type="button" data-hours="72" aria-pressed="true">3d</button>
-    <button type="button" data-hours="168" aria-pressed="false">7d</button>
-    <button type="button" data-hours="360" aria-pressed="false">15d</button>
-  </div>
+    <section class="tile span2" aria-labelledby="forecast-title">
+      <div class="tile-head">
+        <h2 id="forecast-title">7-day surf forecast</h2>
+        <p class="sub" id="forecast-run">Loading the forecast&hellip;</p>
+      </div>
+      <div class="forecast-chart" id="forecast-chart" role="img" aria-label="Surf forecast chart, loading">
+        <div class="note" id="forecast-note"></div>
+      </div>
+    </section>
 
-  <div class="chart" id="chart" role="img" aria-label="Wave height over time, loading">
-    <div class="tip" id="tip" hidden><strong id="tip-value"></strong><span id="tip-time"></span></div>
-    <div class="note" id="note"></div>
+    <section class="tile" aria-labelledby="buoy-title">
+      <div class="tile-head">
+        <h2 id="buoy-title">Buoy now</h2>
+        <p class="sub">Scripps Nearshore, CDIP 201</p>
+      </div>
+      <div class="now" aria-label="Latest reading">
+        <p class="label">Significant wave height</p>
+        <p class="value" id="value">&ndash;</p>
+        <p class="when" id="when">Loading the latest reading&hellip;</p>
+        <p class="status" id="status" role="status"></p>
+      </div>
+
+      <div class="ranges" id="ranges" role="group" aria-label="Time range">
+        <button type="button" data-hours="24" aria-pressed="false">24h</button>
+        <button type="button" data-hours="72" aria-pressed="true">3d</button>
+        <button type="button" data-hours="168" aria-pressed="false">7d</button>
+        <button type="button" data-hours="360" aria-pressed="false">15d</button>
+      </div>
+
+      <div class="chart" id="chart" role="img" aria-label="Wave height over time, loading">
+        <div class="tip" id="tip" hidden><strong id="tip-value"></strong><span id="tip-time"></span></div>
+        <div class="note" id="note"></div>
+      </div>
+    </section>
   </div>
 
   <section class="takes" aria-label="Takes on the current surf">
@@ -202,19 +294,32 @@
     </div>
   </details>
 
+  <section class="area">
+    <h2>Where this applies</h2>
+    <p>Roughly Point La Jolla to Torrey Pines. Submarine canyons offshore can change wave height sharply over short distances, so a break on this stretch can run well above or below the buoy.</p>
+    <div id="map" role="region" aria-label="Map of the Scripps Nearshore buoy, about a kilometer off the coast, and the stretch of coast from Point La Jolla north to Torrey Pines"></div>
+  </section>
+
   <footer>
     <p>Significant wave height is the average of the largest third of waves. It's measured at the buoy, in about 135 ft of water, so it won't match the size of the waves breaking at the beach. Times are Pacific.</p>
-    <p>Data from the <a href="https://cdip.ucsd.edu/m/products/?stn=201p1">Coastal Data Information Program (CDIP)</a>, Scripps Institution of Oceanography, station 201p1.</p>
-    <noscript><p>This page needs JavaScript to load the buoy data.</p></noscript>
+    <p>Buoy data from the <a href="https://cdip.ucsd.edu/m/products/?stn=201p1">Coastal Data Information Program (CDIP)</a>, Scripps Institution of Oceanography, station 201p1.</p>
+    <p>The forecast is our own model, not yet checked against observations. It uses NOAA GFS-Wave swell, NOAA tide predictions for La Jolla (station 9410230) and National Weather Service wind. Surf height is the breaking wave face: the range runs from the average of the biggest third of waves to the biggest tenth.</p>
+    <noscript><p>This page needs JavaScript to load the buoy data and the forecast.</p></noscript>
   </footer>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.32/dist/uPlot.iife.min.js"
   integrity="sha384-Gx3t0zdBAuQOuvvmaLZj7HKEiSgWTAs+VdtNY7wt19QDPTDQjFIwAuXDj0zeN00c" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
 <script>
 (function () {
   'use strict';
 
+  // Published every 3 hours by the surf-forecast GitHub Action; the local copy is for development.
+  var FORECAST_URLS = ['https://raw.githubusercontent.com/MoneyBusiness-LLC/crankreports/surf-data/forecast.json',
+                       'la-jolla-wave-lab/data/forecast.json'];
+  var FORECAST_HEIGHT = 340; // plot area; the legend sits below it
   var DATA_URL = 'https://thredds.cdip.ucsd.edu/thredds/dodsC/cdip/realtime/201p1_rt.nc.ascii?waveTime,waveHs,waveFlagPrimary';
   var TIME_ZONE = 'America/Los_Angeles';
   var FEET_PER_METER = 3.28084;
@@ -230,11 +335,18 @@
   var TAKES = [];
   var NO_TAKE = 'No take yet.';
 
+  // CDIP's deployment position for station 201p1.
+  var BUOY = [32.86785, -117.26667];
+  // OpenStreetMap coastline from Torrey Pines south to Point La Jolla, simplified.
+  var COAST_SECTION = [[32.93,-117.26037],[32.92452,-117.25957],[32.91908,-117.25929],[32.91465,-117.25863],[32.914,-117.25873],[32.91362,-117.25828],[32.91087,-117.25692],[32.90848,-117.25615],[32.90678,-117.25594],[32.90624,-117.25534],[32.90575,-117.25512],[32.90067,-117.25424],[32.89551,-117.2536],[32.89288,-117.25363],[32.89211,-117.25341],[32.8839,-117.25305],[32.88108,-117.25176],[32.87597,-117.25165],[32.872,-117.25257],[32.8712,-117.25339],[32.87112,-117.25325],[32.8707,-117.25325],[32.86808,-117.25391],[32.86676,-117.25461],[32.86288,-117.25545],[32.86003,-117.25641],[32.85615,-117.25857],[32.85323,-117.26065],[32.85166,-117.26221],[32.85095,-117.26326],[32.85069,-117.26327],[32.85053,-117.26367],[32.84986,-117.26379],[32.84914,-117.26438],[32.84859,-117.26549],[32.84905,-117.26655],[32.84859,-117.26755],[32.84907,-117.2688],[32.84939,-117.26913],[32.84939,-117.26939],[32.84967,-117.26979],[32.85015,-117.27005],[32.85016,-117.27043],[32.8496,-117.2703],[32.84951,-117.27042],[32.8504,-117.27126],[32.85049,-117.27161],[32.85023,-117.27195],[32.85041,-117.27225],[32.85025,-117.27261],[32.85054,-117.27301],[32.85078,-117.27294]];
+
   var el = {};
-  ['value', 'when', 'status', 'ranges', 'chart', 'tip', 'tip-value', 'tip-time', 'note', 'details', 'rows', 'take-jon', 'take-kat']
+  ['value', 'when', 'status', 'ranges', 'chart', 'tip', 'tip-value', 'tip-time', 'note', 'details', 'rows', 'take-jon', 'take-kat',
+   'forecast-chart', 'forecast-note', 'forecast-run']
     .forEach(function (id) { el[id] = document.getElementById(id); });
 
-  var state = { times: [], feet: [], hours: 72, lastFetch: 0, fetching: false, chart: null, visible: null };
+  var state = { times: [], feet: [], hours: 72, lastFetch: 0, fetching: false, chart: null, visible: null,
+                forecast: null, forecastChart: null };
 
   var tipFormat = new Intl.DateTimeFormat('en-US', {
     timeZone: TIME_ZONE, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
@@ -453,6 +565,136 @@
     return state.hours <= 24 ? 'last 24 hours' : 'last ' + state.hours / 24 + ' days';
   }
 
+  // ---- Map ----------------------------------------------------------------
+
+  var mapMarks = null;
+
+  function styleMap() {
+    if (!mapMarks) return;
+    var surface = cssVar('--surface'), section = cssVar('--section');
+    mapMarks.section.setStyle({ color: section });
+    mapMarks.ends.forEach(function (end) { end.setStyle({ color: surface, fillColor: section }); });
+    mapMarks.buoy.setStyle({ color: surface, fillColor: cssVar('--line') });
+  }
+
+  function endMark(point, label) {
+    return L.circleMarker(point, { radius: 5, weight: 2, fillOpacity: 1 })
+      .bindTooltip(label, { permanent: true, direction: 'left', offset: [-6, 0], className: 'map-label' });
+  }
+
+  function initMap() {
+    var container = document.getElementById('map');
+    if (!window.L) {
+      var note = document.createElement('div');
+      note.className = 'map-note';
+      note.textContent = 'The map could not load.';
+      container.appendChild(note);
+      return;
+    }
+    // Leave page scrolling alone: no wheel zoom, and no one-finger panning on phones.
+    var map = L.map(container, { scrollWheelZoom: false, dragging: !L.Browser.mobile });
+    map.attributionControl.setPrefix(false);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 17,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    var section = L.polyline(COAST_SECTION, { weight: 4, opacity: 1 }).addTo(map);
+    var ends = [
+      endMark(COAST_SECTION[0], 'Torrey Pines').addTo(map),
+      endMark(COAST_SECTION[COAST_SECTION.length - 1], 'Point La Jolla').addTo(map)
+    ];
+    var buoy = L.circleMarker(BUOY, { radius: 7, weight: 2, fillOpacity: 1 })
+      .bindTooltip('Buoy', { permanent: true, direction: 'left', offset: [-8, 0], className: 'map-label' })
+      .addTo(map);
+
+    mapMarks = { section: section, ends: ends, buoy: buoy };
+    styleMap();
+    // Extra room on the left keeps the ocean-side labels inside the frame.
+    map.fitBounds(section.getBounds().extend(BUOY), { paddingTopLeft: [110, 32], paddingBottomRight: [32, 32] });
+  }
+
+  // ---- Forecast -----------------------------------------------------------
+
+  // Surf range as a shaded band (left axis) and tide as a dashed line (right axis).
+  function createForecastChart() {
+    var f = state.forecast, box = el['forecast-chart'];
+    if (state.forecastChart) state.forecastChart.destroy();
+    // Hourly x axis (from the tide); surf exists every 3 hours and is joined across the gaps.
+    var surf = {};
+    f.hours.forEach(function (h) { surf[Date.parse(h.time) / 1000] = h.surf_ft; });
+    var tide = f.tide_hourly || f.hours.map(function (h) { return { time: h.time, ft: h.tide_ft }; });
+    var x = tide.map(function (p) { return Date.parse(p.time) / 1000; });
+    var data = [
+      x,
+      x.map(function (t) { return surf[t] ? surf[t][0] : null; }),
+      x.map(function (t) { return surf[t] ? surf[t][1] : null; }),
+      tide.map(function (p) { return p.ft; })
+    ];
+    var font = '12px ' + cssVar('--font');
+    var axis = { stroke: cssVar('--ink-2'), font: font, grid: { stroke: cssVar('--grid'), width: 1 }, ticks: { show: false } };
+    var ft = function (u, splits) { return splits.map(function (v) { return v + ' ft'; }); };
+    var line = cssVar('--line');
+    state.forecastChart = new uPlot({
+      width: box.clientWidth,
+      height: FORECAST_HEIGHT,
+      tzDate: function (ts) { return uPlot.tzDate(new Date(ts * 1000), TIME_ZONE); },
+      padding: [8, 8, 0, 0],
+      cursor: { y: false, drag: { x: false, y: false, setScale: false }, points: { size: 6 } },
+      scales: {
+        x: { time: true },
+        y: { range: function (u, min, max) { return [0, Math.max(3, Math.ceil(max * 1.1))]; } },
+        tide: { range: [-2, 8] }
+      },
+      axes: [
+        Object.assign({}, axis, { space: 72 }),
+        Object.assign({}, axis, { size: 48, values: ft }),
+        Object.assign({}, axis, { scale: 'tide', side: 1, size: 48, grid: { show: false }, values: ft })
+      ],
+      series: [
+        { value: function (u, v) { return v === null ? '' : tipFormat.format(new Date(v * 1000)); } },
+        { label: 'Surf low', stroke: line, width: 1.5, points: { show: false }, spanGaps: true, value: function (u, v) { return v === null ? '–' : v.toFixed(1) + ' ft'; } },
+        { label: 'Surf high', stroke: line, width: 1.5, points: { show: false }, spanGaps: true, value: function (u, v) { return v === null ? '–' : v.toFixed(1) + ' ft'; } },
+        { label: 'Tide', scale: 'tide', stroke: cssVar('--ink-2'), width: 1, dash: [4, 4], points: { show: false },
+          value: function (u, v) { return v === null ? '–' : v.toFixed(1) + ' ft'; } }
+      ],
+      bands: [{ series: [2, 1], fill: line + '33' }],
+      hooks: { draw: [function (u) {   // a vertical line at the current time
+        var px = u.valToPos(Date.now() / 1000, 'x', true);
+        if (px < u.bbox.left || px > u.bbox.left + u.bbox.width) return;
+        u.ctx.save();
+        u.ctx.strokeStyle = cssVar('--section');
+        u.ctx.lineWidth = 1.5 * devicePixelRatio;
+        u.ctx.beginPath(); u.ctx.moveTo(px, u.bbox.top); u.ctx.lineTo(px, u.bbox.top + u.bbox.height); u.ctx.stroke();
+        u.ctx.restore();
+      }] }
+    }, data, box);
+  }
+
+  function fetchForecast(i) {
+    return fetch(FORECAST_URLS[i], { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .catch(function (e) { if (i + 1 < FORECAST_URLS.length) return fetchForecast(i + 1); throw e; });
+  }
+
+  function loadForecast() {
+    fetchForecast(0)
+      .then(function (f) {
+        state.forecast = f;
+        el['forecast-run'].textContent = 'Model run ' + whenFormat.format(new Date(f.model_run)) + ' · height of breaking waves · orange line = now';
+        var peak = f.hours.reduce(function (a, h) { return h.surf_ft[1] > a.surf_ft[1] ? h : a; });
+        el['forecast-chart'].setAttribute('aria-label', 'Surf forecast for the next 7 days, peaking at ' +
+          peak.surf_ft[0] + ' to ' + peak.surf_ft[1] + ' ft on ' + tipFormat.format(new Date(peak.time)) + ', with the tide on a second axis.');
+        if (!window.uPlot) { el['forecast-note'].textContent = 'The chart could not load.'; return; }
+        createForecastChart();
+      })
+      .catch(function (error) {
+        console.error('Surfcrank: could not load the forecast', error);
+        el['forecast-run'].textContent = '';
+        el['forecast-note'].textContent = 'The forecast could not load.';
+      });
+  }
+
   // ---- Data table ---------------------------------------------------------
 
   function renderTable() {
@@ -536,12 +778,22 @@
     if (state.chart) state.chart.setSize({ width: el.chart.clientWidth, height: el.chart.clientHeight });
   }).observe(el.chart);
 
+  new ResizeObserver(function () {
+    var box = el['forecast-chart'];
+    if (state.forecastChart && state.forecastChart.width !== box.clientWidth) state.forecastChart.setSize({ width: box.clientWidth, height: FORECAST_HEIGHT });
+  }).observe(el['forecast-chart']);
+
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
     if (state.chart) createChart(visibleData());
+    if (state.forecastChart) createForecastChart();
+    styleMap();
   });
+
+  setInterval(loadForecast, 30 * 60 * 1000);
 
   setInterval(function () {
     if (document.hidden) return;
+    if (state.forecastChart) state.forecastChart.redraw(false);
     renderNow();
     if (Date.now() - state.lastFetch >= REFRESH_MS) refresh();
   }, 60 * 1000);
@@ -552,7 +804,9 @@
     if (Date.now() - state.lastFetch >= REFRESH_MS) refresh();
   });
 
+  initMap();
   refresh();
+  loadForecast();
 })();
 </script>
 </body>

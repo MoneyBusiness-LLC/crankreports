@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La Jolla Shores wave lab</title>
+<meta name="claude:search" content="An interactive 3D wave visualizer for a gently sloping surf beach. Sliders for swell height, period and direction, tide, wind, sandbar and beach profile reshape a rendered ocean in real time, showing where waves break, how big they are and whether they spill or plunge, with a 330 m research pier drawn for scale. Like a surf forecast turned into a 3D scene, or a wave simulator with camera views.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  calm surf-report instrument
+   IDEA   a surf cam you can tune with forecast inputs
+   PICTURE the live 3D break, large, first
+   COLOUR sea-glass ground, deep teal ink, coral for the break point
+   TYPE   Barlow Condensed numbers, Barlow text; LAYOUT stage + control rail, stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#eef5f4,#061418);--ink:light-dark(#0b2a33,#e1eeec);--mut:light-dark(#4b676d,#93acb0);--pan:light-dark(#ffffff,#0c2127);--line:light-dark(#d3e2e0,#1d363d);--acc:#ff6b4a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ?embed: just the 3D view and its readouts, filling the frame (used by the Surfcrank page) */
+.embed .top,.embed .rail,.embed .how{display:none}
+.embed .stage{display:block;padding:0;max-width:none}
+.embed .view{height:100vh;display:flex;flex-direction:column;border:0;border-radius:0}
+.embed .fig{flex:1;height:auto;min-height:0}
+</style>
+<script>if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('embed')</script>
+</head><body>
+
+<style>
+.top{padding-bottom:14px}
+.top h1{font-size:clamp(32px,4.4vw,46px)}
+.top p{margin:6px 0 0;color:var(--mut);max-width:66ch}
+.note{font-size:13px;color:var(--mut)}
+</style>
+<header class="band top"><div class="wrap">
+<h1>La Jolla Shores wave lab</h1>
+<p>Set the forecast inputs and watch the swell shoal, bend and break in 3D. Drag to look around; pinch or scroll to zoom.</p>
+<p class="note">Scripps Pier is drawn at its real 1,084 ft (330 m) length for scale; its deck height (about 25 ft) is estimated. Set exaggeration to 1× for a true-scale comparison: readouts are always true scale. Prototype: the beach profile, sandbar and orientation are idealized stand-ins, not surveyed bathymetry, and this is a forecast visualization, not a live view.</p>
+</div></header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding-top:0}
+.view{background:var(--pan);border:1px solid var(--line);border-radius:14px;overflow:hidden;align-self:start}
+.fig{position:relative;height:clamp(360px,62vh,640px);background:#a9cfdc;touch-action:none;cursor:grab}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#0b2a33;font-size:15px}
+.tools{position:absolute;left:10px;top:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;pointer-events:none}
+.seg{display:flex;gap:2px;background:rgba(6,20,24,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:10px;padding:3px;pointer-events:auto}
+.seg button{all:unset;cursor:pointer;color:#e6f2f1;font:500 14px Barlow,sans-serif;padding:0 11px;min-height:38px;display:grid;place-items:center;border-radius:8px}
+.seg button[aria-pressed=true]{background:#fff;color:#0b2a33}
+.seg button:focus-visible{outline:2px solid var(--acc)}
+.nowtag{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 20px);background:rgba(6,20,24,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#e6f2f1;border-radius:10px;padding:6px 11px;font-size:13px;line-height:1.35;pointer-events:none}
+.nowtag b{font-weight:600}.nowtag:empty{display:none}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.stat{padding:12px 14px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0}
+.stat b{display:block;font:600 clamp(22px,2.6vw,30px)/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.stat:first-child b{color:var(--acc)}
+.stat span{font-size:13px;color:var(--mut)}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}.fig{height:54vh;min-height:320px}}
+</style>
+<main class="band stage wrap">
+<section class="view">
+ <div class="fig" id="fig"><div class="load">Loading the 3D ocean…</div>
+  <div class="tools">
+   <div class="seg" id="views"><button data-v="cam" aria-pressed="true">Beach cam</button><button data-v="side" aria-pressed="false">Side</button><button data-v="air" aria-pressed="false">Aerial</button><button data-v="under" aria-pressed="false">Under pier</button><button data-v="off" aria-pressed="false">Offshore</button></div>
+   <div class="seg" id="lights"><button data-l="dawn" aria-pressed="true">Dawn</button><button data-l="noon" aria-pressed="false">Noon</button><button data-l="dusk" aria-pressed="false">Sunset</button><button id="pause" aria-pressed="false">Pause</button></div>
+  </div>
+ <div class="nowtag" id="nowtag"></div>
+ </div>
+ <div class="stats">
+  <div class="stat"><span>Breaking height (sandbar peak)</span><b id="sH">–</b></div>
+  <div class="stat"><span id="sXi">Breaker type</span><b id="sT">–</b></div>
+  <div class="stat"><span id="sD">Break zone</span><b id="sX">–</b></div>
+  <div class="stat"><span id="sW">Wind</span><b id="sC">–</b></div>
+ </div>
+</section>
+
+<style>
+.rail{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.rail h2{font-size:24px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
+.chips button{font:500 14px Barlow,sans-serif;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ctl{padding:7px 0 3px;border-top:1px solid var(--line)}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.ctl output{font:600 17px "Barlow Condensed",sans-serif;white-space:nowrap}
+input[type=range]{width:100%;height:34px;margin:0;accent-color:var(--acc);cursor:pointer}
+</style>
+<aside class="rail">
+ <h2>Forecast inputs</h2>
+ <div class="chips" id="presets"></div>
+ <div id="ctls"></div>
+</aside>
+</main>
+
+<style>
+.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px;padding-top:4px}
+.how h2{font-size:28px;grid-column:1/-1}
+.how ol,.how ul{margin:0;padding-left:1.2em}
+.how li{margin:0 0 8px;max-width:62ch}
+.how h3{margin:0 0 6px;font-size:17px}
+@media(max-width:700px){.how{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band wrap how">
+ <h2>How the wave is built</h2>
+ <div><h3>Physics per frame</h3><ol>
+  <li>Linear dispersion gives each wave's length and speed at every depth.</li>
+  <li>Snell's law bends the swell toward shore-normal as it slows (refraction).</li>
+  <li>Energy-flux conservation grows the wave as it shoals.</li>
+  <li>It breaks once height reaches 0.78 × depth, then decays as a whitewater bore.</li>
+  <li>The Iribarren number (slope vs. steepness) sets spilling, plunging or surging, which controls how far the lip throws forward.</li>
+ </ol></div>
+ <div><h3>Next steps to connect your forecast</h3><ul>
+  <li>Feed each hour of <code>forecast.json</code> into these inputs and add a time scrubber.</li>
+  <li>Render each swell partition separately instead of one swell.</li>
+  <li>Replace the idealized profile with NOAA bathymetry, including the canyon's focusing.</li>
+  <li>Add a sun position from the forecast time and a tide curve that moves the break.</li>
+ </ul></div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fig=$('fig');
+const DIRS=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const compass=v=>DIRS[Math.round(v/22.5)%16];
+const rad=d=>d*Math.PI/180;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const windKind=wd=>{const e=Math.sin(rad(wd+180));return e<-0.5?'offshore':e>0.5?'onshore':'cross-shore'};
+
+const CTL=[
+ {id:'h',label:'Swell height (offshore)',min:1,max:10,step:0.5,v:4,fmt:v=>(+v).toFixed(1)+' ft'},
+ {id:'t',label:'Swell period',min:6,max:20,step:1,v:15,fmt:v=>(+v).toFixed(1).replace(/\.0$/,'')+' s'},
+ {id:'d',label:'Swell from',min:200,max:310,step:5,v:275,fmt:v=>Math.round(v)+'° '+compass(v)},
+ {id:'tide',label:'Tide (above MLLW)',min:-1,max:6,step:0.5,v:1.5,fmt:v=>(+v).toFixed(1)+' ft'},
+ {id:'ws',label:'Wind speed',min:0,max:25,step:1,v:4,fmt:v=>Math.round(v)+' kt'},
+ {id:'wd',label:'Wind from',min:0,max:355,step:5,v:80,fmt:v=>Math.round(v)+'° '+compass(v)+' · '+windKind(v)},
+ {id:'bar',label:'Sandbar',min:0,max:1.5,step:0.1,v:0.9,fmt:v=>v==0?'None':v.toFixed(1)+' m'},
+ {id:'A',label:'Beach profile',min:0.06,max:0.2,step:0.01,v:0.1,fmt:v=>v<0.09?'Flat':v<0.14?'Medium':'Steep'},
+ {id:'ex',label:'Vertical exaggeration (display only)',min:1,max:3,step:0.1,v:1.5,fmt:v=>v.toFixed(1)+'×'}
+];
+const PRESETS=[
+ {n:'Winter W groundswell',p:{h:4,t:16,d:275,tide:1.5,ws:3,wd:80,bar:0.9,A:0.1}},
+ {n:'Big NW swell',p:{h:8,t:17,d:295,tide:2.5,ws:6,wd:60,bar:0.9,A:0.1}},
+ {n:'Summer south swell',p:{h:3,t:14,d:205,tide:3,ws:9,wd:250,bar:0.6,A:0.1}},
+ {n:'Afternoon windswell',p:{h:3.5,t:8,d:285,tide:2.5,ws:17,wd:285,bar:0.6,A:0.1}},
+ {n:'Glassy and small',p:{h:2,t:12,d:265,tide:0.5,ws:0,wd:90,bar:1.1,A:0.12}}
+];
+const P={};CTL.forEach(c=>P[c.id]=c.v);
+
+$('ctls').innerHTML=CTL.map(c=>`<div class="ctl"><label for="c-${c.id}">${c.label}<output id="o-${c.id}"></output></label><input type="range" id="c-${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.v}"></div>`).join('');
+$('presets').innerHTML=PRESETS.map((s,i)=>`<button data-i="${i}" aria-pressed="${i==0}">${s.n}</button>`).join('');
+const showVals=()=>CTL.forEach(c=>{$('o-'+c.id).textContent=c.fmt(P[c.id])});
+showVals();
+
+if(!window.THREE){fig.querySelector('.load').textContent='The 3D library could not load. Check your connection and reload.';}
+else{
+fig.querySelector('.load').remove();
+const T3=THREE, g=9.81;
+const NX=260, NZ=90, XPMAX=620, XPMIN=-60, dxp=(XPMAX-XPMIN)/NX, CW=NX+1, NV=CW*(NZ+1);
+const xpAt=i=>XPMAX-i*dxp;
+const zAt=j=>{const u=j/NZ*2-1;return 130*u+330*u*u*u*u*u};
+const JC=NZ/2;
+
+const ren=new T3.WebGLRenderer({antialias:true});
+ren.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
+fig.prepend(ren.domElement);
+const scene=new T3.Scene();
+const cam=new T3.PerspectiveCamera(50,1,0.5,4000);
+const hemi=new T3.HemisphereLight(0xffffff,0x5a4a3a,0.6);scene.add(hemi);
+const sun=new T3.DirectionalLight(0xffffff,1);scene.add(sun);
+scene.fog=new T3.Fog(0xcfe5f1,220,900);
+
+// sky dome
+const skyG=new T3.SphereGeometry(2500,32,16);
+const skyC=new Float32Array(skyG.attributes.position.count*3);
+skyG.setAttribute('color',new T3.BufferAttribute(skyC,3));
+const sky=new T3.Mesh(skyG,new T3.MeshBasicMaterial({vertexColors:true,side:T3.BackSide,fog:false}));
+scene.add(sky);
+
+// bottom profile
+const zbOf=(xp,z)=>xp>=0?-P.A*Math.pow(xp,2/3)+P.bar*Math.exp(-(((xp-115)/38)**2))*(0.35+0.65*Math.exp(-((z/60)**2))):Math.min(-xp*0.07,4.5);
+
+// water mesh
+const wg=new T3.BufferGeometry();
+const pos=new Float32Array(NV*3), col=new Float32Array(NV*3);
+wg.setAttribute('position',new T3.BufferAttribute(pos,3));
+wg.setAttribute('color',new T3.BufferAttribute(col,3));
+const idx=[];
+for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const a=j*CW+i,b=a+1,c=a+CW,d=c+1;idx.push(a,c,b,b,c,d)}
+wg.setIndex(idx);
+const water=new T3.Mesh(wg,new T3.MeshPhongMaterial({vertexColors:true,shininess:90,specular:0x6f8f99,side:T3.DoubleSide}));
+water.frustumCulled=false;scene.add(water);
+
+const AA=new Float32Array(NV),PH=new Float32Array(NV),KK=new Float32Array(NV),LE=new Float32Array(NV),FO=new Float32Array(NV),QQ=new Float32Array(NV),RR=new Float32Array(NV),CT=new Float32Array(NV),ST=new Float32Array(NV),ZB=new Float32Array(NV),DS=new Float32Array(NV),NS=new Float32Array(NV);
+const DRY=new Uint8Array(NV), IB=new Int16Array(NZ+1);
+for(let v=0;v<NV;v++){const s=Math.sin(v*12.9898)*43758.5453;NS[v]=s-Math.floor(s)}
+
+// sand
+const SX=110,SZ=40,SCW=SX+1;
+const sg=new T3.PlaneGeometry(1,1,SX,SZ);
+const spos=sg.attributes.position.array, scol=new Float32Array(spos.length);
+sg.setAttribute('color',new T3.BufferAttribute(scol,3));
+const sand=new T3.Mesh(sg,new T3.MeshLambertMaterial({vertexColors:true,side:T3.DoubleSide}));scene.add(sand);
+// distant ocean
+const farMat=new T3.MeshPhongMaterial({color:0x1d4f6b,shininess:60,specular:0x445566});
+const far=new T3.Mesh(new T3.PlaneGeometry(6000,9000),farMat);
+far.rotation.x=-Math.PI/2;far.position.x=-XPMAX-3000+4;scene.add(far);
+
+// Scripps Pier: 1,084 ft (330 m) long, pile bents ~10 m apart, deck height estimated
+const PZ=-75,PL=330,PX0=-42,DECK=7.5,BENT=10,cx=-(PX0+PL/2);
+const conc=new T3.MeshLambertMaterial({color:0xd6cfc0}),dark=new T3.MeshLambertMaterial({color:0x8f897e}),white=new T3.MeshLambertMaterial({color:0xeeebe3});
+const pier=new T3.Group();scene.add(pier);
+const box=(w,h,d,mat,x,y,z)=>{const m=new T3.Mesh(new T3.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);pier.add(m);return m};
+box(PL,0.9,6,conc,cx,DECK,PZ);
+box(PL,0.5,0.6,dark,cx,DECK-0.6,PZ-2.6);box(PL,0.5,0.6,dark,cx,DECK-0.6,PZ+2.6);
+for(const s of [-1,1]){box(PL,0.12,0.12,dark,cx,DECK+1.5,PZ+s*2.9);box(PL,0.08,0.08,dark,cx,DECK+0.95,PZ+s*2.9)}
+const endX=-(PX0+PL);
+box(20,0.9,12,conc,endX+10,DECK,PZ);
+box(9,3.6,6.5,white,endX+6,DECK+2.25,PZ+2);
+box(4,2.2,3.5,white,endX+15,DECK+1.55,PZ-3.5);
+box(0.25,7,0.25,dark,endX+3,DECK+3.9,PZ-4);box(5,0.25,0.25,dark,endX+5.3,DECK+7.3,PZ-4);
+for(let x=0;x<PL-20;x+=30){const s=(x/30)%2?1:-1;box(0.14,4.2,0.14,dark,-(PX0+x+15),DECK+2.5,PZ+s*2.8)}
+const NB=Math.floor(PL/BENT)+1,NPL=NB*2+6;
+const piles=new T3.InstancedMesh(new T3.BoxGeometry(0.75,1,0.75),new T3.MeshLambertMaterial({color:0x9a958b}),NPL);pier.add(piles);
+// backdrop: hills and a cluster of campus buildings behind the beach (illustrative)
+{const HX=60,HZ=40,hg=new T3.PlaneGeometry(1,1,HX,HZ),hp=hg.attributes.position.array,hc=new Float32Array(hp.length);
+ for(let j=0;j<=HZ;j++)for(let i=0;i<=HX;i++){const v=j*(HX+1)+i,d=140+i*14,z=-1100+j*55;
+  const y=4.3+Math.max(0,(d-175)*0.18)+(d>200?9*Math.sin(z*0.012+d*0.01)+6*Math.sin(z*0.031-d*0.02)+8:0);
+  hp[v*3]=d;hp[v*3+1]=Math.max(y,4.3);hp[v*3+2]=z;
+  const n=0.5+0.5*Math.sin(i*1.7+j*2.3),gr=d<175?[0.8,0.72,0.55]:[0.42+0.1*n,0.5+0.08*n,0.32];
+  hc[v*3]=gr[0];hc[v*3+1]=gr[1];hc[v*3+2]=gr[2]}
+ hg.setAttribute('color',new T3.BufferAttribute(hc,3));hg.computeVertexNormals();
+ scene.add(new T3.Mesh(hg,new T3.MeshLambertMaterial({vertexColors:true,side:T3.DoubleSide})));
+ const bm=[new T3.MeshLambertMaterial({color:0xe9e4d8}),new T3.MeshLambertMaterial({color:0xcbbca2}),new T3.MeshLambertMaterial({color:0xb8a58a})];
+ let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+ for(let n=0;n<70;n++){const x=180+rnd()*240,z=-420+rnd()*640,w=10+rnd()*22,d=10+rnd()*18,h=5+rnd()*(x<230&&z<0?16:9);
+  const gy=4.3+Math.max(0,(x-175)*0.18);const b=new T3.Mesh(new T3.BoxGeometry(w,h,d),bm[n%3]);b.position.set(x,gy+h/2-1,z);scene.add(b)}}
+const ties=new T3.InstancedMesh(new T3.BoxGeometry(0.5,0.6,5.6),dark,NB);pier.add(ties);
+const abut=box(14,1,8,conc,0,0,PZ);
+function placePier(){
+ const m=new T3.Matrix4();let n=0;
+ const put=(xp,z)=>{const zb=zbOf(xp,z)-0.5,h=DECK-zb;m.makeScale(1,h,1);m.setPosition(-xp,zb+h/2,z);piles.setMatrixAt(n++,m)};
+ for(let b=0;b<NB;b++){const xp=PX0+b*BENT;put(xp,PZ-2.4);put(xp,PZ+2.4);
+  m.makeTranslation(-xp,DECK-1.4,PZ);ties.setMatrixAt(b,m)}
+ for(const dx of [4,10,16])for(const s of [-1,1])put(PX0+PL-dx,PZ+s*5);
+ piles.count=n;piles.instanceMatrix.needsUpdate=true;ties.instanceMatrix.needsUpdate=true;
+ const zb=zbOf(PX0-7,PZ),h=DECK-zb+1;abut.scale.y=h;abut.position.set(-(PX0-7),zb+h/2-0.5,PZ);
+}
+
+// spray
+const NP=700, sp=new Float32Array(NP*3), sv=new Float32Array(NP*3), sl=new Float32Array(NP);
+for(let p=0;p<NP;p++)sp[p*3+1]=-200;
+const spG=new T3.BufferGeometry();spG.setAttribute('position',new T3.BufferAttribute(sp,3));
+const spray=new T3.Points(spG,new T3.PointsMaterial({color:0xffffff,size:0.45,transparent:true,opacity:0.8,depthWrite:false}));
+spray.frustumCulled=false;scene.add(spray);
+
+const LIGHTS={
+ dawn:{top:[0.42,0.55,0.74],hor:[0.96,0.80,0.68],sun:[1,0.18,0.35],sc:0xffd6b0,si:0.95,hs:0xc4d3e6,hi:0.55,deep:[0.10,0.29,0.38],shal:[0.22,0.52,0.52]},
+ noon:{top:[0.22,0.48,0.78],hor:[0.80,0.89,0.95],sun:[0.35,1,0.45],sc:0xffffff,si:1.0,hs:0xdfeaf4,hi:0.65,deep:[0.06,0.30,0.45],shal:[0.18,0.60,0.60]},
+ dusk:{top:[0.22,0.27,0.46],hor:[0.97,0.63,0.42],sun:[-1,0.12,-0.25],sc:0xffa56b,si:1.05,hs:0xb6a6bf,hi:0.5,deep:[0.10,0.22,0.33],shal:[0.25,0.42,0.45]}
+};
+let L=LIGHTS.dawn;
+const setLight=k=>{
+ L=LIGHTS[k];
+ const p=skyG.attributes.position.array;
+ for(let v=0;v<p.length/3;v++){const t=Math.pow(clamp(p[v*3+1]/2500,0,1),0.45);for(let c=0;c<3;c++)skyC[v*3+c]=L.hor[c]+(L.top[c]-L.hor[c])*t}
+ skyG.attributes.color.needsUpdate=true;
+ scene.fog.color.setRGB(...L.hor);
+ sun.color.set(L.sc);sun.intensity=L.si;sun.position.set(...L.sun).multiplyScalar(100);
+ hemi.color.set(L.hs);hemi.intensity=L.hi;
+ farMat.color.setRGB(L.deep[0]*0.9,L.deep[1]*0.9,L.deep[2]*0.9);
+ ren.setClearColor(new T3.Color(...L.hor));
+};
+
+let omega=1,ky=0,tide=0,aw=0,wx=0,wz=0,offs=0,Ums=0,chopOff=false;
+let nowOn=false,nowSurf='';   // following the forecast? its surf range for the readout
+const R0={};
+function recompute(){
+ const T=P.t, w=2*Math.PI/T, k0=w*w/g, c0=g/w, cg0=c0/2;
+ omega=w; tide=P.tide*0.3048;
+ const pr=rad(P.d+180), px=Math.sin(pr), pz=-Math.cos(pr);
+ const th0=Math.atan2(pz,px), cos0=Math.max(0.05,Math.cos(th0));
+ ky=k0*Math.sin(th0);
+ const H0=P.h*0.3048*Math.sqrt(Math.max(0,Math.cos(th0)));
+ const wr=rad(P.wd+180); wx=Math.sin(wr); wz=-Math.cos(wr);
+ offs=-wx*P.ws; Ums=P.ws*0.5144; aw=Math.min(0.3,0.0005*P.ws*P.ws); chopOff=offs>0;
+ const leanMul=1+0.2*clamp(offs/10,0,1)-0.35*clamp(-offs/10,0,1);
+ const L0=g*T*T/(2*Math.PI);
+ for(let j=0;j<=NZ;j++){
+  const z=zAt(j);let ph=0,pkx=0,broken=false,dist=0,Hc=0,bi=-1,Hb=0,hb=0,xs=XPMIN,pR=0,pH=0;
+  for(let i=0;i<=NX;i++){
+   const v=j*CW+i, xp=xpAt(i), zb=zbOf(xp,z), h=tide-zb; ZB[v]=zb;
+   if(h<0.04){DRY[v]=1;AA[v]=0;if(xs===XPMIN)xs=xp;continue}
+   DRY[v]=0;
+   const x=k0*h, kh=x/Math.pow(Math.tanh(Math.pow(x,0.75)),2/3), k=kh/h;
+   const n=kh>15?0.5:0.5*(1+2*kh/Math.sinh(2*kh)), c=w/k, cg=n*c;
+   const th=Math.asin(clamp(c/c0*Math.sin(th0),-0.999,0.999)), kx=k*Math.cos(th);
+   if(i>0)ph+=0.5*(kx+pkx)*dxp; pkx=kx;
+   const H=H0*Math.sqrt(cg0/cg)*Math.sqrt(cos0/Math.cos(th));
+   let Hv,r;
+   // breaks where H reaches 0.78 h: interpolate between this vertex and the last for a smooth breaking height
+   if(!broken){r=H/(0.78*h);if(r>=1){broken=true;bi=i;Hb=pH+(H-pH)*clamp((1-pR)/(r-pR),0,1);hb=h;Hc=Hb;Hv=Hb;r=1}else{Hv=H;pR=r;pH=H}}
+   else{dist+=dxp;Hc=Math.min(Hc,(0.5+0.28*Math.exp(-dist/60))*h,H);Hv=Hc;r=1}
+   AA[v]=Hv/2;PH[v]=ph;KK[v]=k;CT[v]=Math.cos(th);ST[v]=Math.sin(th);RR[v]=Math.min(r,1);DS[v]=broken?dist:-1;
+  }
+  IB[j]=bi;
+  let xi=0.3;
+  if(bi>=0){const xb=xpAt(bi);const tb=Math.max(0.004,(zbOf(xb-6,z)-zbOf(xb+6,z))/12);xi=tb/Math.sqrt(Math.max(Hb,0.05)/L0)}
+  const Lmax=(0.35+1.25*smooth(0.25,0.9,xi))*(xi>2?Math.max(0.25,1-(xi-2)/2):1)*leanMul;
+  for(let i=0;i<=NX;i++){const v=j*CW+i;if(DRY[v])continue;
+   if(DS[v]<0){LE[v]=Lmax*smooth(0.55,1,RR[v]);QQ[v]=0.15+0.65*RR[v]*RR[v];FO[v]=0}
+   else{LE[v]=Lmax*Math.exp(-DS[v]/18);QQ[v]=0.6;FO[v]=0.3+0.65*Math.exp(-DS[v]/350)+(offs<-6?0.1:0)}}
+  if(j===JC)Object.assign(R0,{Hb,hb,xb:bi>=0?xpAt(bi)-xs:0,xi,broke:bi>=0});
+ }
+ // sand
+ for(let jj=0;jj<=SZ;jj++)for(let ii=0;ii<=SX;ii++){
+  const v=jj*SCW+ii, xp=-160+ii*(800/SX), u=jj/SZ*2-1, z=600*u, zb=zbOf(xp,z);
+  spos[v*3]=-xp;spos[v*3+1]=zb-0.02;spos[v*3+2]=z;
+  const wet=zb<tide+0.35, s=0.92+0.08*Math.sin(xp*0.7+z*0.3);
+  const c=wet?[0.62,0.52,0.38]:[0.89,0.80,0.62];
+  scol[v*3]=c[0]*s;scol[v*3+1]=c[1]*s;scol[v*3+2]=c[2]*s;
+ }
+ sg.attributes.position.needsUpdate=true;sg.attributes.color.needsUpdate=true;sg.computeVertexNormals();
+ far.position.y=tide-0.02;
+ placePier();
+ readout(th0);
+}
+
+function readout(th0){
+ if(Math.abs(th0)>1.35){$('sH').textContent='Flat';$('sT').textContent='Blocked';$('sXi').textContent='Swell angle misses the beach';$('sX').textContent='–';$('sD').textContent='Break zone';}
+ else if(R0.broke){
+  const ft=R0.Hb*3.2808;
+  $('sH').textContent=ft.toFixed(1)+' ft';
+  $('sT').textContent=R0.xi<0.4?'Spilling':R0.xi<2?'Plunging':'Surging';
+  $('sXi').textContent='Breaker type · ξ '+R0.xi.toFixed(2);
+  $('sX').textContent=Math.round(R0.xb)+' m out';
+  $('sD').textContent='Breaks in '+(R0.hb*3.2808).toFixed(1)+' ft of water';
+ }
+ const k=P.ws<4?'Glassy':offs>2?'Clean':offs<-3?(P.ws>12?'Blown out':'Bumpy'):'Textured';
+ $('sC').textContent=k;
+ $('sW').textContent=Math.round(P.ws)+' kt '+(P.ws<4?'light':windKind(P.wd));
+ if(nowOn){$('sH').textContent=nowSurf;$('sH').title='3D scene breaking height '+(R0.Hb*3.2808).toFixed(2)+' ft';$('sH').previousElementSibling.textContent='Surf height (forecast)'}
+ else $('sH').previousElementSibling.textContent='Breaking height (sandbar peak)';
+}
+
+const bc=[0,0,0];
+function frame(t){
+ const kw1=2*Math.PI/16,kw2=2*Math.PI/9,w1=Math.sqrt(g*kw1),w2=Math.sqrt(g*kw2);
+ const c25=Math.cos(0.45),s25=Math.sin(0.45),wx2=wx*c25-wz*s25,wz2=wx*s25+wz*c25;
+ for(let j=0;j<=NZ;j++){const z=zAt(j);
+  for(let i=0;i<=NX;i++){const v=j*CW+i,xp=xpAt(i),X=-xp,o=v*3;
+   if(DRY[v]){pos[o]=X;pos[o+1]=ZB[v]-0.1;pos[o+2]=z;continue}
+   const a=AA[v],psi=PH[v]+ky*z-omega*t,c=Math.cos(psi),s=Math.sin(psi),R=RR[v];
+   const cr=(c+1)/2,cr3=cr*cr*cr,crest=cr3*cr3;
+   const m=1+3*R,H2=2*a,eta=H2*(Math.pow(cr,m)-1/Math.sqrt(Math.PI*m))+LE[v]*a*0.45*crest;
+   const k=KK[v],q=Math.min(0.85,QQ[v]);
+   const disp=-q/k*s+LE[v]/k*(0.55*cr3+0.7*crest*crest);
+   const mask=chopOff?clamp(xp/450,0.04,1):1;
+   const ew=aw*mask*(0.6*Math.sin(kw1*(wx*X+wz*z)-w1*t)+0.4*Math.sin(kw2*(wx2*X+wz2*z)-w2*t+1.3));
+   let y=tide+P.ex*(eta+ew);if(y<ZB[v]+0.03)y=ZB[v]+0.03;
+   pos[o]=X+disp*CT[v];pos[o+1]=y;pos[o+2]=z+disp*ST[v];
+   const h=tide-ZB[v],sh=clamp(1-h/6,0,1);
+   for(let ch=0;ch<3;ch++)bc[ch]=L.deep[ch]+(L.shal[ch]-L.deep[ch])*sh;
+   const glow=crest*R*0.4*(DS[v]<0?1:0);
+   bc[0]+=glow*0.15;bc[1]+=glow*0.35;bc[2]+=glow*0.3;
+   const fr=(Math.cos(psi-0.5)+1)/2,front=fr*fr*fr*fr;
+   let f=FO[v]*(0.2+0.8*front)+(DS[v]>=0?LE[v]*0.6*crest:0);
+   if(aw>0.1&&mask>0.5&&ew>0.65*aw)f+=0.45;
+   f=clamp(f*(0.65+0.5*NS[v]),0,1);
+   col[o]=bc[0]+(0.95-bc[0])*f;col[o+1]=bc[1]+(0.97-bc[1])*f;col[o+2]=bc[2]+(0.97-bc[2])*f;
+  }}
+ wg.attributes.position.needsUpdate=true;wg.attributes.color.needsUpdate=true;wg.computeVertexNormals();
+}
+
+let spawnAcc=0;
+function sprayStep(dt){
+ if(offs>5){spawnAcc+=(offs-4)*30*dt;
+  while(spawnAcc>=1){spawnAcc--;
+   const j=(Math.random()*NZ)|0,bi=IB[j];if(bi<0)continue;
+   const i=clamp(bi+((Math.random()*8)|0)-2,0,NX),v=j*CW+i;if(DRY[v])continue;
+   const z=zAt(j),psi=PH[v]+ky*z-omega*clock;if(Math.cos(psi)<0.8)continue;
+   let p=-1;for(let n=0;n<NP;n++)if(sl[n]<=0){p=n;break}if(p<0)break;
+   sp[p*3]=pos[v*3];sp[p*3+1]=pos[v*3+1]+0.1;sp[p*3+2]=pos[v*3+2];
+   const r=0.25+Math.random()*0.25;
+   sv[p*3]=wx*Ums*r;sv[p*3+1]=1.5+Math.random()*2.5;sv[p*3+2]=wz*Ums*r+(Math.random()-0.5);
+   sl[p]=1+Math.random()*0.8;
+  }}
+ for(let p=0;p<NP;p++){if(sl[p]<=0)continue;sl[p]-=dt;
+  sv[p*3+1]-=4.5*dt;sp[p*3]+=sv[p*3]*dt;sp[p*3+1]+=sv[p*3+1]*dt;sp[p*3+2]+=sv[p*3+2]*dt;
+  if(sl[p]<=0||sp[p*3+1]<tide-0.5){sl[p]=0;sp[p*3+1]=-200}}
+ spG.attributes.position.needsUpdate=true;
+}
+
+// camera
+const VIEWS={cam:{t:[-170,1,-40],yaw:0.12,pitch:0.07,dist:205},side:{t:[-110,0,0],yaw:Math.PI/2,pitch:0.05,dist:150},air:{t:[-120,0,-35],yaw:0.7,pitch:0.85,dist:430},
+ under:{t:[-330,3.4,-75],yaw:0,pitch:0.0015,dist:340},off:{t:[-150,0,-75],yaw:-2.5,pitch:0.34,dist:430}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cur=JSON.parse(JSON.stringify(VIEWS.cam));let goal=JSON.parse(JSON.stringify(VIEWS.cam));
+const setPressed=(box,el)=>box.querySelectorAll('button[data-v],button[data-l]').forEach(b=>{if(b.dataset.v!==undefined||b.dataset.l!==undefined)b.setAttribute('aria-pressed',b===el)});
+$('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;goal=JSON.parse(JSON.stringify(VIEWS[b.dataset.v]));if(reduce)Object.assign(cur,JSON.parse(JSON.stringify(goal)));setPressed($('views'),b)});
+$('lights').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b)return;setLight(b.dataset.l);$('lights').querySelectorAll('button[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+let paused=false;
+$('pause').addEventListener('click',e=>{paused=!paused;e.currentTarget.setAttribute('aria-pressed',paused);e.currentTarget.textContent=paused?'Play':'Pause'});
+
+const ptrs=new Map();let pinch0=0;
+const free=()=>{$('views').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'))};
+const cv=ren.domElement;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId),dx=e.clientX-p[0],dy=e.clientY-p[1];ptrs.set(e.pointerId,[e.clientX,e.clientY]);free();
+ if(ptrs.size===1){goal.yaw-=dx*0.006;goal.pitch=clamp(goal.pitch+dy*0.004,0.02,1.45)}
+ else if(ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch0){goal.dist=clamp(goal.dist*pinch0/d,40,900)}pinch0=d}});
+const up=e=>{ptrs.delete(e.pointerId);pinch0=0};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();free();goal.dist=clamp(goal.dist*(1+e.deltaY*0.001),40,900)},{passive:false});
+
+const placeCam=()=>{const k=reduce?1:0.08;
+ for(let c=0;c<3;c++)cur.t[c]+=(goal.t[c]-cur.t[c])*k;
+ cur.yaw+=(goal.yaw-cur.yaw)*k;cur.pitch+=(goal.pitch-cur.pitch)*k;cur.dist+=(goal.dist-cur.dist)*k;
+ const cp=Math.cos(cur.pitch);
+ cam.position.set(cur.t[0]+cur.dist*cp*Math.cos(cur.yaw),cur.t[1]+cur.dist*Math.sin(cur.pitch),cur.t[2]+cur.dist*cp*Math.sin(cur.yaw));
+ cam.lookAt(cur.t[0],cur.t[1],cur.t[2]);
+ scene.fog.near=Math.max(220,cur.dist*0.8);scene.fog.far=scene.fog.near+700;
+};
+
+const ro=new ResizeObserver(()=>{const w=fig.clientWidth,h=fig.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});
+ro.observe(fig);
+
+// inputs
+let pending=false;
+const changed=()=>{showVals();if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;recompute()})}};
+CTL.forEach(c=>$('c-'+c.id).addEventListener('input',e=>{P[c.id]=+e.target.value;nowOn=false;$('nowtag').textContent='';$('presets').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));changed()}));
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=PRESETS[+b.dataset.i];
+ $('presets').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ if(s.now){applyNow();return}
+ nowOn=false;$('nowtag').textContent='';
+ Object.assign(P,s.p);CTL.forEach(c=>$('c-'+c.id).value=P[c.id]);changed()});
+
+setLight('dawn');recompute();
+
+// ---- Now: the forecast interpolated to this minute, drawn so the 3D breaking height equals the forecast.
+const FORECAST=['https://raw.githubusercontent.com/MoneyBusiness-LLC/crankreports/surf-data/forecast.json','data/forecast.json'];
+const getForecast=(i=0)=>fetch(FORECAST[i],{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status))
+ .catch(e=>i+1<FORECAST.length?getForecast(i+1):Promise.reject(e));
+const PT=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',weekday:'short',hour:'numeric',minute:'2-digit'});
+let fc=null,lastLight='';
+// Linear interpolation of values v (at times ts, ms) to time t; null if t is outside the series.
+const interp=(ts,v,t)=>{if(t<ts[0]||t>ts[ts.length-1])return null;let i=1;while(ts[i]<t)i++;
+ const f=(t-ts[i-1])/(ts[i]-ts[i-1]||1);return v[i-1]+(v[i]-v[i-1])*f};
+function nowConditions(t){
+ const H=fc.hours,ts=H.map(h=>Date.parse(h.time));
+ const lo=interp(ts,H.map(h=>h.surf_ft[0]),t);if(lo===null)return null;
+ const hr=H.reduce((a,b,i)=>Math.abs(ts[i]-t)<Math.abs(Date.parse(a.time)-t)?b:a);   // nearest hour
+ const sw=hr.swells.reduce((a,b)=>(b.surf_ft>a.surf_ft||(b.surf_ft===a.surf_ft&&b.hs_ft>a.hs_ft))?b:a,{surf_ft:-1,hs_ft:0,tp_s:12,dir:270});
+ const th=(fc.tide_hourly||[]).map(x=>Date.parse(x.time)),tide=interp(th,(fc.tide_hourly||[]).map(x=>x.ft),t);
+ const mph=interp(ts,H.map(h=>h.wind?h.wind.mph:0),t);
+ return {lo,hi:interp(ts,H.map(h=>h.surf_ft[1]),t),sw,n:hr.swells.length,
+  tide:tide!==null?tide:interp(ts,H.map(h=>h.tide_ft),t),kt:(mph||0)*0.869,wd:hr.wind&&hr.wind.dir!=null?hr.wind.dir:null};
+}
+// The scene has its own wave physics, so search for the offshore height whose breaking height
+// (centre line, R0.Hb) equals the forecast surf. Breaking height grows with offshore height: bisect.
+function matchHeight(ft){
+ if(ft<=0.05){P.h=0.1;recompute();return}
+ // The break point moves in grid steps, so keep the closest height tried, not the last.
+ let a=0.05,b=40,best=1,err=1e9;
+ for(let n=0;n<20;n++){P.h=(a+b)/2;recompute();const d=R0.Hb*3.2808-ft;
+  if(Math.abs(d)<err){err=Math.abs(d);best=P.h}if(d<0)a=P.h;else b=P.h}
+ P.h=best;recompute();
+}
+function applyNow(){
+ const t=Date.now(),c=fc&&nowConditions(t);
+ if(!c){nowOn=false;return false}
+ Object.assign(P,{t:c.sw.tp_s,d:c.sw.dir,tide:c.tide,ws:c.kt,wd:c.wd===null?P.wd:c.wd});
+ nowOn=true;nowSurf=c.lo.toFixed(1)+'–'+c.hi.toFixed(1)+' ft';
+ matchHeight(c.lo);
+ CTL.forEach(x=>$('c-'+x.id).value=P[x.id]);showVals();
+ const hour=+new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',hour12:false}).format(t);
+ const lk=hour<10?'dawn':hour<16?'noon':'dusk';
+ if(lk!==lastLight){lastLight=lk;$('lights').querySelector(`[data-l=${lk}]`).click()}
+ $('nowtag').innerHTML=`<b>Now · ${PT.format(t)}</b> · forecast surf ${nowSurf} · tide ${c.tide.toFixed(1)} ft · wind ${Math.round(c.kt)} kt · `+
+  `main swell ${c.sw.hs_ft} ft ${c.sw.tp_s} s from ${c.sw.dir}°${c.n>1?` (of ${c.n})`:''}`;
+ return true;
+}
+function loadForecast(){
+ getForecast().then(f=>{
+  const first=!fc;fc=f;
+  if(first&&nowConditions(Date.now())){
+   PRESETS.unshift({n:'Now',now:true});
+   $('presets').innerHTML=PRESETS.map((s,i)=>`<button data-i="${i}" aria-pressed="false">${s.n}</button>`).join('');
+   $('presets').querySelector('button').click();
+  }else if(nowOn)applyNow();
+ }).catch(()=>{});   // no forecast available: keep the presets
+}
+loadForecast();
+setInterval(()=>{if(nowOn&&!document.hidden)applyNow()},5*60e3);   // follow the clock between forecast hours
+setInterval(loadForecast,30*60e3);                                  // pick up new model runs
+let clock=0,last=performance.now();
+const loop=now=>{const dt=Math.min(0.05,(now-last)/1000);last=now;
+ if(!paused){clock+=dt;frame(clock);sprayStep(dt)}
+ placeCam();ren.render(scene,cam);requestAnimationFrame(loop)};
+frame(0);requestAnimationFrame(loop);
+}
+}
+</script>
+</body></html>

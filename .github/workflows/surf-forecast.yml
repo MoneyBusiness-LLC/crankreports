@@ -1,0 +1,52 @@
+name: Surf forecast
+
+# Builds the La Jolla Shores forecast (surfcrank/la-jolla-wave-lab/forecast/run.py) every 3 hours
+# and publishes it to the surf-data branch. The Surfcrank page and the wave lab read
+# forecast.json from there via raw.githubusercontent.com, so main is never touched and no PR is
+# needed. Every model run is also kept in archive/ for checking forecasts against observations.
+on:
+  schedule:
+    - cron: "15 */3 * * *"   # UTC; GFS-Wave runs every 6 h, tide and wind refresh in between
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: surf-forecast
+  cancel-in-progress: false
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out the published data
+        uses: actions/checkout@v4
+        with:
+          ref: surf-data
+          path: out
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: surfcrank/la-jolla-wave-lab/forecast/requirements.txt
+
+      - run: pip install -r surfcrank/la-jolla-wave-lab/forecast/requirements.txt
+
+      - name: Build the forecast
+        env:
+          FORECAST_OUT: ${{ github.workspace }}/out
+        run: python surfcrank/la-jolla-wave-lab/forecast/run.py
+
+      - name: Publish to surf-data
+        working-directory: out
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add forecast.json archive
+          git commit -m "Surf forecast, model run $(python -c 'import json; print(json.load(open("forecast.json"))["model_run"])')"
+          git push
