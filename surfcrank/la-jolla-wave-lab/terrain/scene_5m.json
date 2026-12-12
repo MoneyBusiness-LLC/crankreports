@@ -1,0 +1,23 @@
+{
+ "cell": 5,
+ "x0": -700,
+ "z0": -1150,
+ "nx": 341,
+ "nz": 461,
+ "units": "cm above MLLW",
+ "origin_utm11n": [
+  476104.0,
+  3636454.3
+ ],
+ "pier": {
+  "gate": [
+   124.2,
+   -22.1
+  ],
+  "tip": [
+   -188.3,
+   -127.9
+  ]
+ },
+ "source": "USGS CoNED topobathymetric DEM (1 m, public domain), averaged to 5 m"
+}
