@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>La Jolla Shores wave lab</title>
-<meta name="claude:search" content="An interactive 3D wave visualizer for a gently sloping surf beach. Sliders for swell height, period and direction, tide, wind, sandbar and beach profile reshape a rendered ocean in real time, showing where waves break, how big they are and whether they spill or plunge, with a 330 m research pier drawn for scale. Like a surf forecast turned into a 3D scene, or a wave simulator with camera views.">
+<meta name="claude:search" content="An interactive 3D wave visualizer for a gently sloping surf beach. Sliders for swell height, period and direction, tide and wind reshape a rendered ocean over the real surveyed seafloor in real time, showing where waves break, how big they are and whether they spill or plunge, with a 330 m research pier drawn for scale. Like a surf forecast turned into a 3D scene, or a wave simulator with camera views.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -37,7 +37,7 @@ h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;line-heig
 <header class="band top"><div class="wrap">
 <h1>La Jolla Shores wave lab</h1>
 <p>Set the forecast inputs and watch the swell shoal, bend and break in 3D. Drag to look around; pinch or scroll to zoom.</p>
-<p class="note">Scripps Pier is drawn at its real 1,084 ft (330 m) length for scale; its deck height (about 25 ft) is estimated. Set exaggeration to 1× for a true-scale comparison: readouts are always true scale. Prototype: the beach profile, sandbar and orientation are idealized stand-ins, not surveyed bathymetry, and this is a forecast visualization, not a live view.</p>
+<p class="note">Scripps Pier is drawn at its real position and 1,084 ft (330 m) length; its deck is 33.5 ft above mean lower low water. Set exaggeration to 1× for a true-scale comparison: readouts are always true scale. Seafloor and land are the USGS CoNED topobathymetric survey (public domain), averaged to a 5 m grid; buildings are placeholders. Each line of the swell is shoaled over its own real depth profile, but bending between lines (the canyons' focusing) is not modelled yet. This is a forecast visualization, not a live view.</p>
 </div></header>
 
 <style>
@@ -86,7 +86,7 @@ h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;line-heig
  <div class="nowtag" id="nowtag"></div>
  </div>
  <div class="stats">
-  <div class="stat"><span>Breaking height (sandbar peak)</span><b id="sH">–</b></div>
+  <div class="stat"><span>Breaking height (centre line)</span><b id="sH">–</b></div>
   <div class="stat"><span>Swell period</span><b id="sT">–</b><small id="sXi"></small></div>
   <div class="stat"><span id="sD">Break zone</span><b id="sX">–</b></div>
   <div class="stat"><span>Wind conditions</span><b id="sC">–</b><small id="sW"></small></div>
@@ -133,7 +133,7 @@ input[type=range]{width:100%;height:34px;margin:0;accent-color:var(--acc);cursor
  <div><h3>Next steps to connect your forecast</h3><ul>
   <li>Feed each hour of <code>forecast.json</code> into these inputs and add a time scrubber.</li>
   <li>Render each swell partition separately instead of one swell.</li>
-  <li>Replace the idealized profile with NOAA bathymetry, including the canyon's focusing.</li>
+  <li>Model bending between lines over the real seafloor, so the canyons focus and shadow the swell.</li>
   <li>Add a sun position from the forecast time and a tide curve that moves the break.</li>
  </ul></div>
 </section>
@@ -157,16 +157,14 @@ const CTL=[
  {id:'tide',label:'Tide (above MLLW)',min:-1,max:6,step:0.5,v:1.5,fmt:v=>(+v).toFixed(1)+' ft'},
  {id:'ws',label:'Wind speed',min:0,max:25,step:1,v:4,fmt:v=>Math.round(v)+' kt'},
  {id:'wd',label:'Wind from',min:0,max:355,step:5,v:80,fmt:v=>Math.round(v)+'° '+compass(v)+' · '+windKind(v)},
- {id:'bar',label:'Sandbar',min:0,max:1.5,step:0.1,v:0.9,fmt:v=>v==0?'None':v.toFixed(1)+' m'},
- {id:'A',label:'Beach profile',min:0.06,max:0.2,step:0.01,v:0.1,fmt:v=>v<0.09?'Flat':v<0.14?'Medium':'Steep'},
  {id:'ex',label:'Vertical exaggeration (display only)',min:1,max:3,step:0.1,v:1.5,fmt:v=>v.toFixed(1)+'×'}
 ];
 const PRESETS=[
- {n:'Winter W groundswell',p:{h:4,t:16,d:275,tide:1.5,ws:3,wd:80,bar:0.9,A:0.1}},
- {n:'Big NW swell',p:{h:8,t:17,d:295,tide:2.5,ws:6,wd:60,bar:0.9,A:0.1}},
- {n:'Summer south swell',p:{h:3,t:14,d:205,tide:3,ws:9,wd:250,bar:0.6,A:0.1}},
- {n:'Afternoon windswell',p:{h:3.5,t:8,d:285,tide:2.5,ws:17,wd:285,bar:0.6,A:0.1}},
- {n:'Glassy and small',p:{h:2,t:12,d:265,tide:0.5,ws:0,wd:90,bar:1.1,A:0.12}}
+ {n:'Winter W groundswell',p:{h:4,t:16,d:275,tide:1.5,ws:3,wd:80}},
+ {n:'Big NW swell',p:{h:8,t:17,d:295,tide:2.5,ws:6,wd:60}},
+ {n:'Summer south swell',p:{h:3,t:14,d:205,tide:3,ws:9,wd:250}},
+ {n:'Afternoon windswell',p:{h:3.5,t:8,d:285,tide:2.5,ws:17,wd:285}},
+ {n:'Glassy and small',p:{h:2,t:12,d:265,tide:0.5,ws:0,wd:90}}
 ];
 const P={};CTL.forEach(c=>P[c.id]=c.v);
 
@@ -177,9 +175,8 @@ showVals();
 
 if(!window.THREE){fig.querySelector('.load').textContent='The 3D library could not load. Check your connection and reload.';}
 else{
-fig.querySelector('.load').remove();
 const T3=THREE, g=9.81;
-const NX=260, NZ=90, XPMAX=620, XPMIN=-60, dxp=(XPMAX-XPMIN)/NX, CW=NX+1, NV=CW*(NZ+1);
+const NX=300, NZ=90, XPMAX=620, XPMIN=-160, dxp=(XPMAX-XPMIN)/NX, CW=NX+1, NV=CW*(NZ+1);
 const xpAt=i=>XPMAX-i*dxp;
 const zAt=j=>{const u=j/NZ*2-1;return 130*u+330*u*u*u*u*u};
 const JC=NZ/2;
@@ -200,8 +197,25 @@ skyG.setAttribute('color',new T3.BufferAttribute(skyC,3));
 const sky=new T3.Mesh(skyG,new T3.MeshBasicMaterial({vertexColors:true,side:T3.BackSide,fog:false}));
 scene.add(sky);
 
-// bottom profile
-const zbOf=(xp,z)=>xp>=0?-P.A*Math.pow(xp,2/3)+P.bar*Math.exp(-(((xp-115)/38)**2))*(0.35+0.65*Math.exp(-((z/60)**2))):Math.min(-xp*0.07,4.5);
+// Ground: real seafloor and land from the USGS CoNED DEM, baked to a 5 m grid by terrain/scene.py
+// (heights in m above MLLW). TER is filled by loadTerrain(); zbOf reads it with bilinear interpolation.
+// xp = metres offshore (scene x = -xp), z = metres south.
+let TER=null;
+const zbOf=(xp,z)=>{const t=TER,fi=clamp((-xp-t.x0)/t.cell,0,t.nx-1.001),fj=clamp((z-t.z0)/t.cell,0,t.nz-1.001);
+ const i=fi|0,j=fj|0,a=fi-i,b=fj-j,o=j*t.nx+i,H=t.h;
+ return (H[o]*(1-a)+H[o+1]*a)*(1-b)+(H[o+t.nx]*(1-a)+H[o+t.nx+1]*a)*b};
+// Fallback when the terrain file can't load (e.g. the page opened from disk): an idealized
+// Dean profile with a sandbar, on the same grid shape.
+function idealTerrain(){
+ const t={cell:5,x0:-700,z0:-1150,nx:341,nz:461};t.h=new Float32Array(t.nx*t.nz);
+ for(let j=0;j<t.nz;j++)for(let i=0;i<t.nx;i++){const xp=-(t.x0+i*t.cell),z=t.z0+j*t.cell;
+  t.h[j*t.nx+i]=xp>=0?-0.1*Math.pow(xp,2/3)+0.9*Math.exp(-(((xp-115)/38)**2))*(0.35+0.65*Math.exp(-((z/60)**2))):Math.min(-xp*0.07,4.5)+Math.max(0,-xp-175)*0.18}
+ t.pier={gate:[42,-75],tip:[42-PL,-75]};
+ return t}
+const loadTerrain=()=>Promise.all(['terrain/scene_5m.json','terrain/scene_5m.bin'].map(u=>fetch(u).then(r=>r.ok?r:Promise.reject(r.status))))
+ .then(([j,b])=>Promise.all([j.json(),b.arrayBuffer()]))
+ .then(([m,buf])=>{const cm=new Int16Array(buf);m.h=Float32Array.from(cm,v=>v/100);m.real=true;return m})
+ .catch(()=>idealTerrain());
 
 // water mesh
 const wg=new T3.BufferGeometry();
@@ -218,19 +232,44 @@ const AA=new Float32Array(NV),PH=new Float32Array(NV),KK=new Float32Array(NV),LE
 const DRY=new Uint8Array(NV), IB=new Int16Array(NZ+1);
 for(let v=0;v<NV;v++){const s=Math.sin(v*12.9898)*43758.5453;NS[v]=s-Math.floor(s)}
 
-// sand
-const SX=110,SZ=40,SCW=SX+1;
-const sg=new T3.PlaneGeometry(1,1,SX,SZ);
-const spos=sg.attributes.position.array, scol=new Float32Array(spos.length);
-sg.setAttribute('color',new T3.BufferAttribute(scol,3));
-const sand=new T3.Mesh(sg,new T3.MeshLambertMaterial({vertexColors:true,side:T3.DoubleSide}));scene.add(sand);
-// distant ocean
+// ground mesh: one vertex per terrain cell, coloured by paintGround() whenever the tide changes
+let gg=null,gcol=null,SL=null,SH=null;
+function buildGround(){
+ const t=TER,n=t.nx*t.nz,gp=new Float32Array(n*3);gcol=new Float32Array(n*3);SL=new Float32Array(n);SH=new Float32Array(n);
+ for(let j=0;j<t.nz;j++){let shore=-1;
+  for(let i=0;i<t.nx;i++){const v=j*t.nx+i,h=t.h[v];gp[v*3]=t.x0+i*t.cell;gp[v*3+1]=h;gp[v*3+2]=t.z0+j*t.cell;
+   const dx=t.h[j*t.nx+Math.min(i+1,t.nx-1)]-t.h[j*t.nx+Math.max(i-1,0)],dz=t.h[Math.min(j+1,t.nz-1)*t.nx+i]-t.h[Math.max(j-1,0)*t.nx+i];
+   SL[v]=Math.hypot(dx,dz)/(2*t.cell);                    // ground slope (rise over run)
+   if(shore<0&&h>=0)shore=i;SH[v]=shore<0?-1:(i-shore)*t.cell}}   // metres inland of this row's MLLW shoreline
+ gg=new T3.BufferGeometry();
+ gg.setAttribute('position',new T3.BufferAttribute(gp,3));gg.setAttribute('color',new T3.BufferAttribute(gcol,3));
+ const id=new Uint32Array((t.nx-1)*(t.nz-1)*6);let k=0;
+ for(let j=0;j<t.nz-1;j++)for(let i=0;i<t.nx-1;i++){const a=j*t.nx+i,b=a+1,c=a+t.nx,d=c+1;id.set([a,c,b,b,c,d],k);k+=6}
+ gg.setIndex(new T3.BufferAttribute(id,1));gg.computeVertexNormals();
+ scene.add(new T3.Mesh(gg,new T3.MeshLambertMaterial({vertexColors:true,side:T3.DoubleSide})));
+}
+let paintedTide=null;
+function paintGround(){
+ if(paintedTide===tide)return;paintedTide=tide;
+ const H=TER.h;
+ for(let v=0;v<H.length;v++){const h=H[v],s=0.93+0.07*NS[v%NS.length];let c;
+  if(h<tide+0.35)c=h<tide-4?[0.48,0.44,0.36]:[0.62,0.52,0.38];                 // seafloor / wet sand
+  else if(SH[v]>=0&&SH[v]<90&&h<6&&SL[v]<0.25)c=[0.89,0.80,0.62];               // dry beach sand
+  else if(SL[v]>0.7)c=[0.72,0.62,0.48];                                          // cliffs and bluffs
+  else{const n=NS[(v*7)%NS.length];c=[0.40+0.10*n,0.47+0.08*n,0.31]}            // scrub and lawns
+  gcol[v*3]=c[0]*s;gcol[v*3+1]=c[1]*s;gcol[v*3+2]=c[2]*s}
+ gg.attributes.color.needsUpdate=true;
+}
+// open water outside the wave mesh (offshore, and north and south of it): flat, at the tide
 const farMat=new T3.MeshPhongMaterial({color:0x1d4f6b,shininess:60,specular:0x445566});
-const far=new T3.Mesh(new T3.PlaneGeometry(6000,9000),farMat);
-far.rotation.x=-Math.PI/2;far.position.x=-XPMAX-3000+4;scene.add(far);
+const flats=[[6000,9000,-XPMAX-3000+4,0],[1700,800,-XPMAX+850,-zAt(NZ)-399],[1700,800,-XPMAX+850,zAt(NZ)+399]].map(([w,d,x,z])=>{
+ const m=new T3.Mesh(new T3.PlaneGeometry(w,d),farMat);m.rotation.x=-Math.PI/2;m.position.set(x,0,z);scene.add(m);return m});
 
-// Scripps Pier: 1,084 ft (330 m) long, pile bents ~10 m apart, deck height estimated
-const PZ=-75,PL=330,PX0=-42,DECK=7.5,BENT=10,cx=-(PX0+PL/2);
+// Scripps Pier: 330 m (1,084 ft) from its landward start to the tip (matches the map coordinates), pile bents
+// ~10 m apart, deck surface 33.5 ft (10.2 m) above MLLW (https://shorestations.ucsd.edu/about/scripps-pier/;
+// DECK = centre of the 0.9 m slab). Built along -x with the gate at (0, 0) of the pier group; setPier()
+// then moves the group to the real gate and turns it toward the real tip (both from scene_5m.json).
+const PZ=0,PL=330,PX0=0,DECK=33.5*0.3048-0.45,BENT=10,cx=-(PX0+PL/2);
 const conc=new T3.MeshLambertMaterial({color:0xd6cfc0}),dark=new T3.MeshLambertMaterial({color:0x8f897e}),white=new T3.MeshLambertMaterial({color:0xeeebe3});
 const pier=new T3.Group();scene.add(pier);
 const box=(w,h,d,mat,x,y,z)=>{const m=new T3.Mesh(new T3.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);pier.add(m);return m};
@@ -245,29 +284,35 @@ box(0.25,7,0.25,dark,endX+3,DECK+3.9,PZ-4);box(5,0.25,0.25,dark,endX+5.3,DECK+7.
 for(let x=0;x<PL-20;x+=30){const s=(x/30)%2?1:-1;box(0.14,4.2,0.14,dark,-(PX0+x+15),DECK+2.5,PZ+s*2.8)}
 const NB=Math.floor(PL/BENT)+1,NPL=NB*2+6;
 const piles=new T3.InstancedMesh(new T3.BoxGeometry(0.75,1,0.75),new T3.MeshLambertMaterial({color:0x9a958b}),NPL);pier.add(piles);
-// backdrop: hills and a cluster of campus buildings behind the beach (illustrative)
-{const HX=60,HZ=40,hg=new T3.PlaneGeometry(1,1,HX,HZ),hp=hg.attributes.position.array,hc=new Float32Array(hp.length);
- for(let j=0;j<=HZ;j++)for(let i=0;i<=HX;i++){const v=j*(HX+1)+i,d=140+i*14,z=-1100+j*55;
-  const y=4.3+Math.max(0,(d-175)*0.18)+(d>200?9*Math.sin(z*0.012+d*0.01)+6*Math.sin(z*0.031-d*0.02)+8:0);
-  hp[v*3]=d;hp[v*3+1]=Math.max(y,4.3);hp[v*3+2]=z;
-  const n=0.5+0.5*Math.sin(i*1.7+j*2.3),gr=d<175?[0.8,0.72,0.55]:[0.42+0.1*n,0.5+0.08*n,0.32];
-  hc[v*3]=gr[0];hc[v*3+1]=gr[1];hc[v*3+2]=gr[2]}
- hg.setAttribute('color',new T3.BufferAttribute(hc,3));hg.computeVertexNormals();
- scene.add(new T3.Mesh(hg,new T3.MeshLambertMaterial({vertexColors:true,side:T3.DoubleSide})));
+// buildings behind the beach: placeholders at made-up spots, set on the real ground (skips beach and steep slopes)
+function addBuildings(){
  const bm=[new T3.MeshLambertMaterial({color:0xe9e4d8}),new T3.MeshLambertMaterial({color:0xcbbca2}),new T3.MeshLambertMaterial({color:0xb8a58a})];
  let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
  for(let n=0;n<70;n++){const x=180+rnd()*240,z=-420+rnd()*640,w=10+rnd()*22,d=10+rnd()*18,h=5+rnd()*(x<230&&z<0?16:9);
-  const gy=4.3+Math.max(0,(x-175)*0.18);const b=new T3.Mesh(new T3.BoxGeometry(w,h,d),bm[n%3]);b.position.set(x,gy+h/2-1,z);scene.add(b)}}
+  const gy=Math.min(zbOf(-x+w/2,z),zbOf(-x-w/2,z),zbOf(-x,z+d/2),zbOf(-x,z-d/2));
+  if(gy<3||Math.max(zbOf(-x+w/2,z),zbOf(-x-w/2,z),zbOf(-x,z+d/2),zbOf(-x,z-d/2))-gy>4)continue;
+  const b=new T3.Mesh(new T3.BoxGeometry(w,h,d),bm[n%3]);b.position.set(x,gy+h/2-0.5,z);scene.add(b)}}
 const ties=new T3.InstancedMesh(new T3.BoxGeometry(0.5,0.6,5.6),dark,NB);pier.add(ties);
 const abut=box(14,1,8,conc,0,0,PZ);
+// Place the group: gate at TER.pier.gate, pier axis pointing at TER.pier.tip (scene x, z in m).
+function setPier(){
+ const [gx,gz]=TER.pier.gate,[tx,tz]=TER.pier.tip,L=Math.hypot(tx-gx,tz-gz);
+ const ux=(tx-gx)/L,uz=(tz-gz)/L;
+ pier.position.set(gx,0,gz);pier.rotation.y=Math.atan2(uz,-ux);   // local -x -> toward the tip
+ // "Under pier" camera: 125 m out from the start (just inland of the low-tide line), looking along the pier
+ Object.assign(VIEWS.under,{t:[gx+465*ux,3.4,gz+465*uz],yaw:Math.atan2(-uz,-ux)});
+}
+// ground height under a point given in pier-group coordinates (local x = -xp, local z)
+const groundUnder=(xp,z)=>{const c=Math.cos(pier.rotation.y),s=Math.sin(pier.rotation.y),lx=-xp;
+ return zbOf(-(pier.position.x+lx*c+z*s),pier.position.z-lx*s+z*c)};
 function placePier(){
  const m=new T3.Matrix4();let n=0;
- const put=(xp,z)=>{const zb=zbOf(xp,z)-0.5,h=DECK-zb;m.makeScale(1,h,1);m.setPosition(-xp,zb+h/2,z);piles.setMatrixAt(n++,m)};
+ const put=(xp,z)=>{const zb=groundUnder(xp,z)-0.5,h=DECK-zb;m.makeScale(1,h,1);m.setPosition(-xp,zb+h/2,z);piles.setMatrixAt(n++,m)};
  for(let b=0;b<NB;b++){const xp=PX0+b*BENT;put(xp,PZ-2.4);put(xp,PZ+2.4);
   m.makeTranslation(-xp,DECK-1.4,PZ);ties.setMatrixAt(b,m)}
  for(const dx of [4,10,16])for(const s of [-1,1])put(PX0+PL-dx,PZ+s*5);
  piles.count=n;piles.instanceMatrix.needsUpdate=true;ties.instanceMatrix.needsUpdate=true;
- const zb=zbOf(PX0-7,PZ),h=DECK-zb+1;abut.scale.y=h;abut.position.set(-(PX0-7),zb+h/2-0.5,PZ);
+ const zb=groundUnder(PX0-7,PZ),h=DECK-zb+1;abut.scale.y=h;abut.position.set(-(PX0-7),zb+h/2-0.5,PZ);
 }
 
 // spray
@@ -299,6 +344,7 @@ let omega=1,ky=0,tide=0,aw=0,wx=0,wz=0,offs=0,Ums=0,chopOff=false;
 let nowOn=false,nowSurf='';   // following the forecast? its surf range for the readout
 const R0={};
 function recompute(){
+ if(!TER)return;   // ground still loading
  const T=P.t, w=2*Math.PI/T, k0=w*w/g, c0=g/w, cg0=c0/2;
  omega=w; tide=P.tide*0.3048;
  const pr=rad(P.d+180), px=Math.sin(pr), pz=-Math.cos(pr);
@@ -335,16 +381,8 @@ function recompute(){
    else{LE[v]=Lmax*Math.exp(-DS[v]/18);QQ[v]=0.6;FO[v]=0.3+0.65*Math.exp(-DS[v]/350)+(offs<-6?0.1:0)}}
   if(j===JC)Object.assign(R0,{Hb,hb,xb:bi>=0?xpAt(bi)-xs:0,xi,broke:bi>=0});
  }
- // sand
- for(let jj=0;jj<=SZ;jj++)for(let ii=0;ii<=SX;ii++){
-  const v=jj*SCW+ii, xp=-160+ii*(800/SX), u=jj/SZ*2-1, z=600*u, zb=zbOf(xp,z);
-  spos[v*3]=-xp;spos[v*3+1]=zb-0.02;spos[v*3+2]=z;
-  const wet=zb<tide+0.35, s=0.92+0.08*Math.sin(xp*0.7+z*0.3);
-  const c=wet?[0.62,0.52,0.38]:[0.89,0.80,0.62];
-  scol[v*3]=c[0]*s;scol[v*3+1]=c[1]*s;scol[v*3+2]=c[2]*s;
- }
- sg.attributes.position.needsUpdate=true;sg.attributes.color.needsUpdate=true;sg.computeVertexNormals();
- far.position.y=tide-0.02;
+ paintGround();
+ flats.forEach(m=>m.position.y=tide-0.02);
  placePier();
  readout(th0);
 }
@@ -363,7 +401,7 @@ function readout(th0){
  $('sC').textContent=k;
  $('sW').textContent=Math.round(P.ws)+' kt '+(P.ws<4?'light':windKind(P.wd));   // under "Wind conditions"
  if(nowOn){$('sH').textContent=nowSurf;$('sH').title='3D scene breaking height '+(R0.Hb*3.2808).toFixed(2)+' ft';$('sH').previousElementSibling.textContent='Surf height (forecast)'}
- else $('sH').previousElementSibling.textContent='Breaking height (sandbar peak)';
+ else $('sH').previousElementSibling.textContent='Breaking height (centre line)';
 }
 
 const bc=[0,0,0];
@@ -414,9 +452,10 @@ function sprayStep(dt){
  spG.attributes.position.needsUpdate=true;
 }
 
-// camera
+// camera ("under": below the deck just inland of the low-tide line, looking out along the pier)
 const VIEWS={cam:{t:[-170,1,-40],yaw:0.12,pitch:0.07,dist:205},side:{t:[-110,0,0],yaw:Math.PI/2,pitch:0.05,dist:150},air:{t:[-120,0,-35],yaw:0.7,pitch:0.85,dist:430},
- under:{t:[-330,3.4,-75],yaw:0,pitch:0.0015,dist:340},off:{t:[-150,0,-75],yaw:-2.5,pitch:0.34,dist:430}};
+ under:{t:[-330,3.4,-75],yaw:0,pitch:0.0015,dist:340},   // moved onto the real pier by setPier()
+ off:{t:[-150,0,-75],yaw:-2.5,pitch:0.34,dist:430}};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cur=JSON.parse(JSON.stringify(VIEWS.cam));let goal=JSON.parse(JSON.stringify(VIEWS.cam));
 const setPressed=(box,el)=>box.querySelectorAll('button[data-v],button[data-l]').forEach(b=>{if(b.dataset.v!==undefined||b.dataset.l!==undefined)b.setAttribute('aria-pressed',b===el)});
@@ -458,7 +497,7 @@ $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(
  nowOn=false;$('nowtag').textContent='';$('swells').textContent='';
  Object.assign(P,s.p);CTL.forEach(c=>$('c-'+c.id).value=P[c.id]);changed()});
 
-setLight('dawn');recompute();
+setLight('dawn');
 
 // ---- Now: the forecast interpolated to this minute, drawn so the 3D breaking height equals the forecast.
 const FORECAST=['https://raw.githubusercontent.com/MoneyBusiness-LLC/crankreports/surf-data/forecast.json','data/forecast.json'];
@@ -532,14 +571,16 @@ function loadForecast(){
   }else if(nowOn)applyNow();
  }).catch(()=>{});   // no forecast available: keep the presets
 }
-loadForecast();
+// Start once the ground is loaded: build it, run the physics, then follow the forecast.
+loadTerrain().then(t=>{TER=t;setPier();buildGround();addBuildings();recompute();
+ fig.querySelector('.load').remove();loadForecast()});
 setInterval(()=>{if(nowOn&&!document.hidden)applyNow()},5*60e3);   // follow the clock between forecast hours
 setInterval(loadForecast,30*60e3);                                  // pick up new model runs
 let clock=0,last=performance.now();
 const loop=now=>{const dt=Math.min(0.05,(now-last)/1000);last=now;
- if(!paused){clock+=dt;frame(clock);sprayStep(dt)}
+ if(!paused&&TER){clock+=dt;frame(clock);sprayStep(dt)}
  placeCam();ren.render(scene,cam);requestAnimationFrame(loop)};
-frame(0);requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 }
 }
 if(document.documentElement.classList.contains('embed')&&parent!==window)
