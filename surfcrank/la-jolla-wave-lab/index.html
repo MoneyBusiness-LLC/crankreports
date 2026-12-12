@@ -81,7 +81,7 @@ h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;line-heig
  <div class="fig" id="fig"><div class="load">Loading the 3D ocean…</div>
   <div class="tools">
    <div class="seg" id="views"><button data-v="cam" aria-pressed="true">Beach cam</button><button data-v="side" aria-pressed="false">Side</button><button data-v="air" aria-pressed="false">Aerial</button><button data-v="under" aria-pressed="false">Under pier</button><button data-v="off" aria-pressed="false">Offshore</button></div>
-   <div class="seg" id="lights"><button data-l="dawn" aria-pressed="true">Dawn</button><button data-l="noon" aria-pressed="false">Noon</button><button data-l="dusk" aria-pressed="false">Sunset</button><button id="pause" aria-pressed="false">Pause</button></div>
+   <div class="seg" id="lights"><button data-l="dawn" aria-pressed="true">Dawn</button><button data-l="noon" aria-pressed="false">Noon</button><button data-l="dusk" aria-pressed="false">Sunset</button><button id="allsw" aria-pressed="true" title="Draw every forecast swell (Now mode), or only the main one">All swells</button><button id="pause" aria-pressed="false">Pause</button></div>
   </div>
  <div class="nowtag" id="nowtag"></div>
  </div>
@@ -342,35 +342,55 @@ const setLight=k=>{
 
 let omega=1,ky=0,tide=0,aw=0,wx=0,wz=0,offs=0,Ums=0,chopOff=false;
 let nowOn=false,nowSurf='';   // following the forecast? its surf range for the readout
+// All swells: besides the lead wave (sliders P.t, P.d, P.h; drawn with the shaped, curling crest), the
+// forecast's other components are added as plain sine waves. EXTRA = [{t, d, rel}] from applyNow(), rel =
+// offshore height relative to the lead wave. Each is split into two waves (period ±5%, direction ±8°,
+// same total energy) so the sea isn't perfectly regular. Per vertex we keep a·cos(phase) and a·sin(phase),
+// so drawing a wave needs no trig per vertex: a·cos(phase − ωt) = XC·cos ωt + XS·sin ωt.
+const MAXW=8, XC=new Float32Array(MAXW*NV), XS=new Float32Array(MAXW*NV), XW=new Float32Array(MAXW);
+let NXW=0, EXTRA=[], allSwells=true, showSw=null;   // showSw: the swell named in the stats (Now mode)
 const R0={};
 function recompute(){
  if(!TER)return;   // ground still loading
- const T=P.t, w=2*Math.PI/T, k0=w*w/g, c0=g/w, cg0=c0/2;
- omega=w; tide=P.tide*0.3048;
- const pr=rad(P.d+180), px=Math.sin(pr), pz=-Math.cos(pr);
- const th0=Math.atan2(pz,px), cos0=Math.max(0.05,Math.cos(th0));
- ky=k0*Math.sin(th0);
- const H0=P.h*0.3048*Math.sqrt(Math.max(0,Math.cos(th0)));
+ tide=P.tide*0.3048;
+ const list=[{T:P.t,d:P.d,h:P.h}];
+ if(nowOn&&allSwells)for(const e of EXTRA)for(const sg of [-1,1])list.push({T:e.t*(1+0.05*sg),d:e.d+8*sg,h:P.h*e.rel/Math.SQRT2});
+ // Offshore values per wave: frequency, deep-water speed, angle to the beach normal, height after the
+ // sqrt(cos) refraction factor. The main wave is W[0].
+ const W=list.slice(0,MAXW+1).map(q=>{const w=2*Math.PI/q.T,c0=g/w,pr=rad(q.d+180),th0=Math.atan2(-Math.cos(pr),Math.sin(pr));
+  return {w,k0:w*w/g,c0,cg0:c0/2,th0,cos0:Math.max(0.05,Math.cos(th0)),ky:w*w/g*Math.sin(th0),H0:q.h*0.3048*Math.sqrt(Math.max(0,Math.cos(th0)))}});
+ const nw=W.length,th0=W[0].th0,T=P.t;NXW=nw-1;
+ omega=W[0].w;ky=W[0].ky;for(let n=1;n<nw;n++)XW[n-1]=W[n].w;
  const wr=rad(P.wd+180); wx=Math.sin(wr); wz=-Math.cos(wr);
  offs=-wx*P.ws; Ums=P.ws*0.5144; aw=Math.min(0.3,0.0005*P.ws*P.ws); chopOff=offs>0;
  const leanMul=1+0.2*clamp(offs/10,0,1)-0.35*clamp(-offs/10,0,1);
  const L0=g*T*T/(2*Math.PI);
+ const PHS=new Float64Array(nw),PKX=new Float64Array(nw),HN=new Float64Array(nw);
  for(let j=0;j<=NZ;j++){
-  const z=zAt(j);let ph=0,pkx=0,broken=false,dist=0,Hc=0,bi=-1,Hb=0,hb=0,xs=XPMIN,pR=0,pH=0;
+  const z=zAt(j);let broken=false,dist=0,Hc=0,bi=-1,Hb=0,hb=0,xs=XPMIN,pR=0,pH=0;PHS.fill(0);PKX.fill(0);
   for(let i=0;i<=NX;i++){
    const v=j*CW+i, xp=xpAt(i), zb=zbOf(xp,z), h=tide-zb; ZB[v]=zb;
-   if(h<0.04){DRY[v]=1;AA[v]=0;if(xs===XPMIN)xs=xp;continue}
+   if(h<0.04){DRY[v]=1;AA[v]=0;for(let n=0;n<NXW;n++)XC[n*NV+v]=XS[n*NV+v]=0;if(xs===XPMIN)xs=xp;continue}
    DRY[v]=0;
-   const x=k0*h, kh=x/Math.pow(Math.tanh(Math.pow(x,0.75)),2/3), k=kh/h;
-   const n=kh>15?0.5:0.5*(1+2*kh/Math.sinh(2*kh)), c=w/k, cg=n*c;
-   const th=Math.asin(clamp(c/c0*Math.sin(th0),-0.999,0.999)), kx=k*Math.cos(th);
-   if(i>0)ph+=0.5*(kx+pkx)*dxp; pkx=kx;
-   const H=H0*Math.sqrt(cg0/cg)*Math.sqrt(cos0/Math.cos(th));
+   // Each wave, as it moves inshore over this row's real depths: dispersion (wavenumber k), Snell's law
+   // (angle th), phase (sum of k·cos th along the row) and shoaling + refraction of its height.
+   let Hsq=0;
+   for(let n=0;n<nw;n++){const q=W[n];if(n>0&&!q.H0){HN[n]=0;continue}
+    const x=q.k0*h, kh=x/Math.pow(Math.tanh(Math.pow(x,0.75)),2/3), k=kh/h;
+    const nn=kh>15?0.5:0.5*(1+2*kh/Math.sinh(2*kh)), c=q.w/k, cg=nn*c;
+    const th=Math.asin(clamp(c/q.c0*Math.sin(q.th0),-0.999,0.999)), kx=k*Math.cos(th);
+    if(i>0)PHS[n]+=0.5*(kx+PKX[n])*dxp; PKX[n]=kx;
+    const Hn=q.H0*Math.sqrt(q.cg0/cg)*Math.sqrt(q.cos0/Math.cos(th));HN[n]=Hn;Hsq+=Hn*Hn;
+    if(n===0){PH[v]=PHS[0];KK[v]=k;CT[v]=Math.cos(th);ST[v]=Math.sin(th)}}
+   const H=Math.sqrt(Hsq);   // combined height, sqrt of summed energies (as in the forecast)
    let Hv,r;
    // breaks where H reaches 0.78 h: interpolate between this vertex and the last for a smooth breaking height
    if(!broken){r=H/(0.78*h);if(r>=1){broken=true;bi=i;Hb=pH+(H-pH)*clamp((1-pR)/(r-pR),0,1);hb=h;Hc=Hb;Hv=Hb;r=1}else{Hv=H;pR=r;pH=H}}
    else{dist+=dxp;Hc=Math.min(Hc,(0.5+0.28*Math.exp(-dist/60))*h,H);Hv=Hc;r=1}
-   AA[v]=Hv/2;PH[v]=ph;KK[v]=k;CT[v]=Math.cos(th);ST[v]=Math.sin(th);RR[v]=Math.min(r,1);DS[v]=broken?dist:-1;
+   // After breaking every wave shrinks by the same factor, so the combined height follows the bore.
+   const sc=H>0?Hv/H:0;
+   AA[v]=HN[0]*sc/2;RR[v]=Math.min(r,1);DS[v]=broken?dist:-1;
+   for(let n=1;n<nw;n++){const a=HN[n]*sc/2,ph=PHS[n]+W[n].ky*z,o=(n-1)*NV+v;XC[o]=a*Math.cos(ph);XS[o]=a*Math.sin(ph)}
   }
   IB[j]=bi;
   let xi=0.3;
@@ -388,8 +408,9 @@ function recompute(){
 }
 
 function readout(th0){
- $('sT').textContent=(+P.t).toFixed(1).replace(/\.0$/,'')+' s';
- $('sXi').textContent='from '+Math.round(P.d)+'° '+compass(P.d);
+ const sw=nowOn&&showSw?{t:showSw.tp_s,d:showSw.dir}:{t:P.t,d:P.d};
+ $('sT').textContent=(+sw.t).toFixed(1).replace(/\.0$/,'')+' s';
+ $('sXi').textContent='from '+Math.round(sw.d)+'° '+compass(sw.d);
  if(Math.abs(th0)>1.35){$('sH').textContent='Flat';$('sX').textContent='Blocked';$('sD').textContent='Swell angle misses the beach';}
  else if(R0.broke){
   const ft=R0.Hb*3.2808;
@@ -404,8 +425,9 @@ function readout(th0){
  else $('sH').previousElementSibling.textContent='Breaking height (centre line)';
 }
 
-const bc=[0,0,0];
+const bc=[0,0,0],CW_=new Float32Array(MAXW),SW_=new Float32Array(MAXW);
 function frame(t){
+ for(let n=0;n<NXW;n++){CW_[n]=Math.cos(XW[n]*t);SW_[n]=Math.sin(XW[n]*t)}
  const kw1=2*Math.PI/16,kw2=2*Math.PI/9,w1=Math.sqrt(g*kw1),w2=Math.sqrt(g*kw2);
  const c25=Math.cos(0.45),s25=Math.sin(0.45),wx2=wx*c25-wz*s25,wz2=wx*s25+wz*c25;
  for(let j=0;j<=NZ;j++){const z=zAt(j);
@@ -418,7 +440,8 @@ function frame(t){
    const disp=-q/k*s+LE[v]/k*(0.55*cr3+0.7*crest*crest);
    const mask=chopOff?clamp(xp/450,0.04,1):1;
    const ew=aw*mask*(0.6*Math.sin(kw1*(wx*X+wz*z)-w1*t)+0.4*Math.sin(kw2*(wx2*X+wz2*z)-w2*t+1.3));
-   let y=tide+P.ex*(eta+ew);if(y<ZB[v]+0.03)y=ZB[v]+0.03;
+   let ex=0;for(let n=0,o2=v;n<NXW;n++,o2+=NV)ex+=XC[o2]*CW_[n]+XS[o2]*SW_[n];   // the other swells
+   let y=tide+P.ex*(eta+ew+ex);if(y<ZB[v]+0.03)y=ZB[v]+0.03;
    pos[o]=X+disp*CT[v];pos[o+1]=y;pos[o+2]=z+disp*ST[v];
    const h=tide-ZB[v],sh=clamp(1-h/6,0,1);
    for(let ch=0;ch<3;ch++)bc[ch]=L.deep[ch]+(L.shal[ch]-L.deep[ch])*sh;
@@ -427,6 +450,8 @@ function frame(t){
    const fr=(Math.cos(psi-0.5)+1)/2,front=fr*fr*fr*fr;
    let f=FO[v]*(0.2+0.8*front)+(DS[v]>=0?LE[v]*0.6*crest:0);
    if(aw>0.1&&mask>0.5&&ew>0.65*aw)f+=0.45;
+   // a set: where the swells line up, the crest gets too high for the depth and breaks early (whitewater)
+   if(NXW&&DS[v]<0)f+=0.9*smooth(0.4,0.55,(eta+ex)/h);
    f=clamp(f*(0.65+0.5*NS[v]),0,1);
    col[o]=bc[0]+(0.95-bc[0])*f;col[o+1]=bc[1]+(0.97-bc[1])*f;col[o+2]=bc[2]+(0.97-bc[2])*f;
   }}
@@ -462,6 +487,8 @@ const setPressed=(box,el)=>box.querySelectorAll('button[data-v],button[data-l]')
 $('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;goal=JSON.parse(JSON.stringify(VIEWS[b.dataset.v]));if(reduce)Object.assign(cur,JSON.parse(JSON.stringify(goal)));setPressed($('views'),b)});
 $('lights').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b)return;setLight(b.dataset.l);$('lights').querySelectorAll('button[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 let paused=false;
+$('allsw').addEventListener('click',e=>{allSwells=!allSwells;e.currentTarget.setAttribute('aria-pressed',allSwells);
+ e.currentTarget.textContent=allSwells?'All swells':'Main swell';if(nowOn)applyNow()});
 $('pause').addEventListener('click',e=>{paused=!paused;e.currentTarget.setAttribute('aria-pressed',paused);e.currentTarget.textContent=paused?'Play':'Pause'});
 
 const ptrs=new Map();let pinch0=0;
@@ -532,10 +559,20 @@ function matchHeight(ft){
   if(Math.abs(d)<err){err=Math.abs(d);best=P.h}if(d<0)a=P.h;else b=P.h}
  P.h=best;recompute();
 }
+// Same as exposure() in forecast/surf.py: 1 inside 255–300°, cosine fade to 0 over 30° outside.
+const angB=(a,b)=>Math.abs(((a-b+180)%360+360)%360-180);
+const expo=d=>{if(angB(d,277.5)<=22.5)return 1;const gap=Math.min(angB(d,255),angB(d,300));return gap<30?Math.cos(gap/30*Math.PI/2):0};
 function applyNow(){
  const t=Date.now(),c=fc&&nowConditions(t);
  if(!c){nowOn=false;return false}
- Object.assign(P,{t:c.sw.tp_s,d:c.sw.dir,tide:c.tide,ws:c.kt,wd:c.wd===null?P.wd:c.wd});
+ // Stats name the main swell (c.sw, 8 s or longer). With all swells on, the curling lead wave is the
+ // component making the most surf, and the others that reach the beach are added to it. Their size
+ // relative to the lead is the offshore height ratio after the forecast's headland sheltering; the
+ // scene does the refraction and shoaling itself.
+ showSw=c.sw;
+ const lead=allSwells?c.hr.swells.reduce((a,b)=>b.surf_ft>a.surf_ft?b:a):c.sw, ref=lead.hs_ft*expo(lead.dir);
+ EXTRA=ref>0?c.hr.swells.filter(s=>s!==lead&&s.surf_ft>0).map(s=>({t:s.tp_s,d:s.dir,rel:s.hs_ft*expo(s.dir)/ref})):[];
+ Object.assign(P,{t:lead.tp_s,d:lead.dir,tide:c.tide,ws:c.kt,wd:c.wd===null?P.wd:c.wd});
  nowOn=true;nowSurf=c.lo.toFixed(1)+'–'+c.hi.toFixed(1)+' ft';
  matchHeight(c.lo);
  CTL.forEach(x=>$('c-'+x.id).value=P[x.id]);showVals();
@@ -552,11 +589,12 @@ function renderSwells(c){
  const hr=c.hr,drawn=c.sw,open=!!$('swells').querySelector('details[open]');
  const pw=x=>x==null?'–':x.toFixed(1)+' kW/m';
  const rows=hr.swells.slice().sort((a,b)=>b.surf_ft-a.surf_ft||b.hs_ft-a.hs_ft).map(s=>
-  `<tr${s===drawn?' class="drawn"':''}><td>${s.kind==='wind sea'?'Wind sea':'Swell'}${s===drawn?' · drawn':''}</td>`+
+  `<tr${(allSwells?s.surf_ft>0:s===drawn)?' class="drawn"':''}><td>${s.kind==='wind sea'?'Wind sea':'Swell'}${(allSwells?s.surf_ft>0:s===drawn)?' · drawn':''}</td>`+
   `<td>${s.hs_ft.toFixed(1)} ft</td><td>${s.tp_s} s</td><td>${s.dir}° ${compass(s.dir)}</td><td>${s.surf_ft.toFixed(1)} ft</td><td>${pw(s.power_kw_m)}</td></tr>`).join('');
  $('swells').innerHTML=`<details${open?' open':''}><summary>More: tide, wind and all ${hr.swells.length} wave components</summary><div class="more">`+
   `<p class="line">Tide ${c.tide.toFixed(1)} ft above MLLW · wind ${Math.round(c.kt)} kt${c.wd===null?'':' from '+Math.round(c.wd)+'° '+compass(c.wd)} · `+
-  `the 3D view draws the main swell (8 s or longer) and matches the forecast surf height, which includes all components</p>`+
+  (allSwells?`the 3D view draws every component that reaches the beach, added together, and matches the forecast surf height</p>`
+   :`the 3D view draws the main swell (8 s or longer) and matches the forecast surf height, which includes all components</p>`)+
   `<table><caption>All wave components, forecast for ${PT.format(new Date(hr.time))}</caption>`+
   `<thead><tr><th>Component</th><th>Height offshore</th><th>Mean period</th><th>From</th><th>Surf it makes</th><th>Wave power</th></tr></thead>`+
   `<tbody>${rows}</tbody><tfoot><tr><td>Total</td><td></td><td></td><td></td><td>${hr.surf_ft[0].toFixed(1)}–${hr.surf_ft[1].toFixed(1)} ft</td><td>${pw(hr.power_kw_m)}</td></tr></tfoot></table></div></details>`;
