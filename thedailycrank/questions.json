@@ -2317,5 +2317,87 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-13": {
+    "surface": [
+      {
+        "topic": "Sports",
+        "question": "The Heisman Trophy, won in December 2026 by Jeremiah Smith, shows a player doing what?",
+        "answer": "A stiff-arm",
+        "wrong": [
+          "Spiking the ball",
+          "Throwing a pass",
+          "Kicking a field goal"
+        ]
+      },
+      {
+        "topic": "Sports",
+        "question": "UFC star Alex Pereira, who knocked out Sergei Pavlovich in December 2026, goes by which nickname?",
+        "answer": "Poatan",
+        "wrong": [
+          "Bones",
+          "The Notorious",
+          "Do Bronx"
+        ]
+      },
+      {
+        "topic": "Movies",
+        "question": "In *Taxi Driver*, which SNL host Robert De Niro channeled in December 2026, he plays which character?",
+        "answer": "Travis Bickle",
+        "wrong": [
+          "Jake LaMotta",
+          "Vito Corleone",
+          "Jimmy Conway"
+        ]
+      },
+      {
+        "topic": "TV",
+        "question": "Kelsey Grammer's *Frasier* was a spinoff of which sitcom?",
+        "answer": "*Cheers*",
+        "wrong": [
+          "*Wings*",
+          "*Taxi*",
+          "*Seinfeld*"
+        ]
+      },
+      {
+        "topic": "Space",
+        "question": "Asteroid 3200 Phaethon is the source of which December meteor shower?",
+        "answer": "Geminids",
+        "wrong": [
+          "Perseids",
+          "Leonids",
+          "Orionids"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "Michigan State's Jordan Scott scored a career-high how many points in December 2026 with his mom calling the game?",
+        "answer": 20,
+        "unit": "points",
+        "min": 0,
+        "max": 90
+      },
+      {
+        "question": "Physicists found strong evidence for a Higgs boson decay that happens about once in how many decays?",
+        "answer": 5000,
+        "unit": "decays",
+        "min": 0,
+        "max": 25000
+      },
+      {
+        "question": "How many non-playoff college football bowl games are on the 2026–27 schedule?",
+        "answer": 37,
+        "unit": "bowls",
+        "min": 0,
+        "max": 150
+      }
+    ],
+    "bottom": {
+      "clue": "Army's rival in their December 2026 game; also a dark shade of blue",
+      "answer": "Navy",
+      "alsoAccept": []
+    }
   }
 }
