@@ -2317,5 +2317,87 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-14": {
+    "surface": [
+      {
+        "topic": "Sports",
+        "question": "Baker Mayfield, who threw the Buccaneers' first-ever walk-off TD pass in December 2026, was the No. 1 overall pick in 2018 by which team?",
+        "answer": "Cleveland Browns",
+        "wrong": [
+          "Tampa Bay Buccaneers",
+          "Carolina Panthers",
+          "Los Angeles Rams"
+        ]
+      },
+      {
+        "topic": "Music",
+        "question": "Bruce Springsteen, who dueted with Mick Jagger in December 2026, is famously nicknamed what?",
+        "answer": "The Boss",
+        "wrong": [
+          "The King",
+          "The Chairman",
+          "The Godfather"
+        ]
+      },
+      {
+        "topic": "Music",
+        "question": "Taylor Swift, who turned 37 on Dec. 13, 2026, named which album after her birth year?",
+        "answer": "*1989*",
+        "wrong": [
+          "*Red*",
+          "*Lover*",
+          "*Folklore*"
+        ]
+      },
+      {
+        "topic": "Games",
+        "question": "Sega's *Ecco*, a candidate in its 2027 franchise spotlight vote, stars what kind of animal?",
+        "answer": "A dolphin",
+        "wrong": [
+          "A whale",
+          "A seal",
+          "A shark"
+        ]
+      },
+      {
+        "topic": "TV",
+        "question": "*Young Sheldon* is a prequel to which sitcom?",
+        "answer": "*The Big Bang Theory*",
+        "wrong": [
+          "*Two and a Half Men*",
+          "*How I Met Your Mother*",
+          "*Friends*"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "Shedeur Sanders completed 30 of how many passes in a December 2026 Browns win?",
+        "answer": 33,
+        "unit": "passes",
+        "min": 0,
+        "max": 150
+      },
+      {
+        "question": "Counting Kazakhstan, which signed in December 2026, how many countries have signed the Artemis Accords?",
+        "answer": 79,
+        "unit": "countries",
+        "min": 0,
+        "max": 350
+      },
+      {
+        "question": "Michael Porter Jr. scored how many points in his Pelicans debut in December 2026?",
+        "answer": 28,
+        "unit": "points",
+        "min": 0,
+        "max": 120
+      }
+    ],
+    "bottom": {
+      "clue": "Vancouver's MLS Cup finalists; also foamy crests on waves",
+      "answer": "Whitecaps",
+      "alsoAccept": []
+    }
   }
 }
