@@ -2317,5 +2317,87 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-15": {
+    "surface": [
+      {
+        "topic": "Music",
+        "question": "David Bowie, named the UN's first Global Limelight Award honoree, created which glam-rock alter ego?",
+        "answer": "Ziggy Stardust",
+        "wrong": [
+          "Sasha Fierce",
+          "Chris Gaines",
+          "Slim Shady"
+        ]
+      },
+      {
+        "topic": "Sports",
+        "question": "Oregon State won its first NCAA College Cup in December 2026. The College Cup is the championship in which sport?",
+        "answer": "Soccer",
+        "wrong": [
+          "Lacrosse",
+          "Baseball",
+          "Volleyball"
+        ]
+      },
+      {
+        "topic": "TV",
+        "question": "*Beast Games* host MrBeast's real first name is what?",
+        "answer": "Jimmy",
+        "wrong": [
+          "Jordan",
+          "Jake",
+          "Logan"
+        ]
+      },
+      {
+        "topic": "Space",
+        "question": "In what year was Pluto reclassified as a dwarf planet?",
+        "answer": "2006",
+        "wrong": [
+          "1999",
+          "2011",
+          "2016"
+        ]
+      },
+      {
+        "topic": "Tech",
+        "question": "John Ternus, Apple's CEO since September 2026, succeeded whom?",
+        "answer": "Tim Cook",
+        "wrong": [
+          "Steve Jobs",
+          "Phil Schiller",
+          "Craig Federighi"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "J. Cole drew a reported how many fans to his tour finale in Johannesburg in December 2026?",
+        "answer": 75000,
+        "unit": "fans",
+        "min": 0,
+        "max": 350000
+      },
+      {
+        "question": "Dionne Warwick retired in December 2026 after how many years of performing, per Billboard?",
+        "answer": 66,
+        "unit": "years",
+        "min": 0,
+        "max": 300
+      },
+      {
+        "question": "Bones that reshaped thinking on ancient Australian diets are about how many years old?",
+        "answer": 45000,
+        "unit": "years",
+        "min": 0,
+        "max": 200000
+      }
+    ],
+    "bottom": {
+      "clue": "Indiana's WNBA team, which fired coach Stephanie White in December 2026; also a high body temperature",
+      "answer": "Fever",
+      "alsoAccept": []
+    }
   }
 }
