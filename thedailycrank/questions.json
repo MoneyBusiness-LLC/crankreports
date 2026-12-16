@@ -2317,5 +2317,88 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-16": {
+    "surface": [
+      {
+        "topic": "Movies",
+        "question": "In *Avengers: Doomsday*, opening Dec. 18, Robert Downey Jr. plays which Marvel villain?",
+        "answer": "Doctor Doom",
+        "wrong": [
+          "Thanos",
+          "Kang the Conqueror",
+          "Ultron"
+        ]
+      },
+      {
+        "topic": "Tech",
+        "question": "Bluesky, now testing an edit button, uses what creature as its logo?",
+        "answer": "Butterfly",
+        "wrong": [
+          "Seagull",
+          "Hummingbird",
+          "Dragonfly"
+        ]
+      },
+      {
+        "topic": "Music",
+        "question": "Lindsey Buckingham, newly signed to Secretly Canadian, was the guitarist of which band?",
+        "answer": "Fleetwood Mac",
+        "wrong": [
+          "Eagles",
+          "The Doobie Brothers",
+          "Steely Dan"
+        ]
+      },
+      {
+        "topic": "Art",
+        "question": "Photographer Ansel Adams is best known for black-and-white images of which national park?",
+        "answer": "Yosemite",
+        "wrong": [
+          "Yellowstone",
+          "Grand Canyon",
+          "Zion"
+        ]
+      },
+      {
+        "topic": "Games",
+        "question": "Pokémon turns 30 in 2026. Which Pokémon is No. 025 in the National Pokédex?",
+        "answer": "Pikachu",
+        "wrong": [
+          "Bulbasaur",
+          "Eevee",
+          "Charmander"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "The Guinness World Record for most skips of a skimming stone is how many?",
+        "answer": 88,
+        "unit": "skips",
+        "min": 0,
+        "max": 400
+      },
+      {
+        "question": "Ancient zircon crystals from Western Australia's Jack Hills are up to about how many billion years old?",
+        "answer": 4.4,
+        "unit": "billion years",
+        "min": 0,
+        "max": 20,
+        "step": 0.1
+      },
+      {
+        "question": "*Dune: Part Three* opens Dec. 18. How many Academy Awards did *Dune: Part Two* win?",
+        "answer": 2,
+        "unit": "Oscars",
+        "min": 0,
+        "max": 10
+      }
+    ],
+    "bottom": {
+      "clue": "Christopher Nolan's 2026 epic, with a cameo by Travis Scott; also any long, eventful journey",
+      "answer": "Odyssey",
+      "alsoAccept": []
+    }
   }
 }
