@@ -81,7 +81,7 @@ h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;line-heig
  <div class="fig" id="fig"><div class="load">Loading the 3D ocean…</div>
   <div class="tools">
    <div class="seg" id="views"><button data-v="cam" aria-pressed="true">Beach cam</button><button data-v="side" aria-pressed="false">Side</button><button data-v="air" aria-pressed="false">Aerial</button><button data-v="under" aria-pressed="false">Under pier</button><button data-v="off" aria-pressed="false">Offshore</button></div>
-   <div class="seg" id="lights"><button data-l="dawn" aria-pressed="true">Dawn</button><button data-l="noon" aria-pressed="false">Noon</button><button data-l="dusk" aria-pressed="false">Sunset</button><button id="allsw" aria-pressed="true" title="Draw every forecast swell (Now mode), or only the main one">All swells</button><button id="pause" aria-pressed="false">Pause</button></div>
+   <div class="seg" id="lights"><button data-l="dawn" aria-pressed="true">Dawn</button><button data-l="noon" aria-pressed="false">Noon</button><button data-l="dusk" aria-pressed="false">Sunset</button><button id="allsw" aria-pressed="false" title="Draw every forecast swell (Now mode), or only the main one">Main swell</button><button id="pause" aria-pressed="false">Pause</button></div>
   </div>
  <div class="nowtag" id="nowtag"></div>
  </div>
@@ -348,7 +348,7 @@ let nowOn=false,nowSurf='';   // following the forecast? its surf range for the 
 // same total energy) so the sea isn't perfectly regular. Per vertex we keep a·cos(phase) and a·sin(phase),
 // so drawing a wave needs no trig per vertex: a·cos(phase − ωt) = XC·cos ωt + XS·sin ωt.
 const MAXW=8, XC=new Float32Array(MAXW*NV), XS=new Float32Array(MAXW*NV), XW=new Float32Array(MAXW);
-let NXW=0, EXTRA=[], allSwells=true, showSw=null;   // showSw: the swell named in the stats (Now mode)
+let NXW=0, EXTRA=[], allSwells=false, showSw=null;   // showSw: the swell named in the stats (Now mode)
 const R0={};
 function recompute(){
  if(!TER)return;   // ground still loading
