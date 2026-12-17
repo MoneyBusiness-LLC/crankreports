@@ -2317,5 +2317,87 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-17": {
+    "surface": [
+      {
+        "topic": "Music",
+        "question": "Eminem, now past 400 million RIAA-certified units, starred in which 2002 film?",
+        "answer": "*8 Mile*",
+        "wrong": [
+          "*Hustle & Flow*",
+          "*Get Rich or Die Tryin'*",
+          "*Notorious*"
+        ]
+      },
+      {
+        "topic": "History",
+        "question": "Mount Vesuvius buried Pompeii and which other Roman town, home of newly studied carbonized scrolls?",
+        "answer": "Herculaneum",
+        "wrong": [
+          "Paestum",
+          "Ravenna",
+          "Syracuse"
+        ]
+      },
+      {
+        "topic": "Books",
+        "question": "Hilary Mantel's *Wolf Hall* follows the rise of which adviser to Henry VIII?",
+        "answer": "Thomas Cromwell",
+        "wrong": [
+          "Thomas More",
+          "Thomas Wolsey",
+          "Thomas Cranmer"
+        ]
+      },
+      {
+        "topic": "Tech",
+        "question": "Google's parent company Alphabet uses which web address for its own site?",
+        "answer": "abc.xyz",
+        "wrong": [
+          "alphabet.com",
+          "goog.co",
+          "abc.io"
+        ]
+      },
+      {
+        "topic": "Games",
+        "question": "In what year did the Nintendo Switch 2 launch?",
+        "answer": "2025",
+        "wrong": [
+          "2023",
+          "2024",
+          "2026"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "What is the maximum score possible with three darts in one turn?",
+        "answer": 180,
+        "unit": "points",
+        "min": 0,
+        "max": 1000
+      },
+      {
+        "question": "Olivia Rodrigo said she wrote roughly how many songs for her latest album that will never be released?",
+        "answer": 250,
+        "unit": "songs",
+        "min": 0,
+        "max": 1200
+      },
+      {
+        "question": "Duke's women ended UCLA's win streak of how many games on Dec. 16, 2026?",
+        "answer": 41,
+        "unit": "games",
+        "min": 0,
+        "max": 200
+      }
+    ],
+    "bottom": {
+      "clue": "Robin Williams' 1991 Peter Pan film; also a fishing barb",
+      "answer": "Hook",
+      "alsoAccept": []
+    }
   }
 }
