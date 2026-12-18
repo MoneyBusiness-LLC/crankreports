@@ -2317,5 +2317,87 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-18": {
+    "surface": [
+      {
+        "topic": "Music",
+        "question": "Elton John, who just played an intimate Spotify concert in London, wrote the songs for which 1994 Disney film?",
+        "answer": "*The Lion King*",
+        "wrong": [
+          "*Aladdin*",
+          "*Pocahontas*",
+          "*Mulan*"
+        ]
+      },
+      {
+        "topic": "Space",
+        "question": "Flight director Gene Kranz led the effort to bring home which crippled Apollo mission in 1970?",
+        "answer": "Apollo 13",
+        "wrong": [
+          "Apollo 11",
+          "Apollo 8",
+          "Apollo 15"
+        ]
+      },
+      {
+        "topic": "Animals",
+        "question": "Ah Meng, Singapore Zoo's famous ape, was what kind of animal?",
+        "answer": "Orangutan",
+        "wrong": [
+          "Gorilla",
+          "Chimpanzee",
+          "Bonobo"
+        ]
+      },
+      {
+        "topic": "Sports",
+        "question": "Olivia Babcock led Pitt to its first NCAA women's volleyball title match. Pitt's teams are nicknamed what?",
+        "answer": "Panthers",
+        "wrong": [
+          "Cougars",
+          "Wildcats",
+          "Mountaineers"
+        ]
+      },
+      {
+        "topic": "Movies",
+        "question": "Robert Pattinson and Matt Reeves, now remaking *The Hidden*, teamed up on which 2022 film?",
+        "answer": "*The Batman*",
+        "wrong": [
+          "*Tenet*",
+          "*The Lighthouse*",
+          "*Joker*"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "NASA's Terra satellite, which took its final images in December 2026, observed Earth for nearly how many years?",
+        "answer": 27,
+        "unit": "years",
+        "min": 0,
+        "max": 120
+      },
+      {
+        "question": "Counting this Dec. 31, how many years will Anderson Cooper and Andy Cohen have co-hosted CNN's New Year's Eve coverage?",
+        "answer": 10,
+        "unit": "years",
+        "min": 0,
+        "max": 50
+      },
+      {
+        "question": "Anna Anderson claimed to be a daughter of Tsar Nicholas II. How many children did he have?",
+        "answer": 5,
+        "unit": "children",
+        "min": 0,
+        "max": 25
+      }
+    ],
+    "bottom": {
+      "clue": "Matt Damon and Ben Affleck's 2026 Netflix crime film *The ___*; also to tear",
+      "answer": "Rip",
+      "alsoAccept": []
+    }
   }
 }
