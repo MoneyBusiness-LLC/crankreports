@@ -1,7 +1,7 @@
 {
  "spot": "La Jolla Shores",
  "model_run": "2026-12-19T12:00:00+00:00",
- "generated": "2026-12-19T17:06:24+00:00",
+ "generated": "2026-12-19T21:20:14+00:00",
  "hours": [
   {
    "time": "2026-12-19T12:00:00+00:00",
@@ -109,11 +109,7 @@
    ],
    "power_kw_m": 3.5,
    "tide_ft": 1.372,
-   "wind": {
-    "mph": 0,
-    "dir": null,
-    "type": "calm"
-   }
+   "wind": null
   },
   {
    "time": "2026-12-19T21:00:00+00:00",
@@ -2261,7 +2257,11 @@
    ],
    "power_kw_m": 1.8,
    "tide_ft": 3.553,
-   "wind": null
+   "wind": {
+    "mph": 10,
+    "dir": 0.0,
+    "type": "cross"
+   }
   },
   {
    "time": "2026-12-26T09:00:00+00:00",
