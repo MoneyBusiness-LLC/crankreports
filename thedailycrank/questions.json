@@ -2317,5 +2317,87 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-19": {
+    "surface": [
+      {
+        "topic": "Games",
+        "question": "Nintendo will show first footage of its live-action *Zelda* movie next week. What is the name of the series' usual hero?",
+        "answer": "Link",
+        "wrong": [
+          "Zelda",
+          "Ganon",
+          "Epona"
+        ]
+      },
+      {
+        "topic": "Science",
+        "question": "Tardigrades, which a new study says could survive on Mars for over 1,000 years, are nicknamed what?",
+        "answer": "Water bears",
+        "wrong": [
+          "Sea monkeys",
+          "Mud puppies",
+          "Sand dollars"
+        ]
+      },
+      {
+        "topic": "Space",
+        "question": "NASA's Dragonfly, now gathering its science instruments, will explore Titan, the largest moon of which planet?",
+        "answer": "Saturn",
+        "wrong": [
+          "Jupiter",
+          "Uranus",
+          "Neptune"
+        ]
+      },
+      {
+        "topic": "Theater",
+        "question": "*South Park* creators Trey Parker and Matt Stone also co-created which Broadway musical?",
+        "answer": "*The Book of Mormon*",
+        "wrong": [
+          "*Hamilton*",
+          "*Avenue Q*",
+          "*Spamalot*"
+        ]
+      },
+      {
+        "topic": "Sports",
+        "question": "BYU ended Indiana's title defense in the College Football Playoff. BYU's teams are nicknamed what?",
+        "answer": "Cougars",
+        "wrong": [
+          "Utes",
+          "Aggies",
+          "Lobos"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "Rapper DDG says he will pay one winner how many dollars to stay in a box for seven days?",
+        "answer": 20000,
+        "unit": "dollars",
+        "min": 0,
+        "max": 100000
+      },
+      {
+        "question": "Beyoncé's limited-edition collector's boxes, which surprised fans with rare vinyls inside, cost how many dollars?",
+        "answer": 948,
+        "unit": "dollars",
+        "min": 0,
+        "max": 4000
+      },
+      {
+        "question": "NASA's Innovative Advanced Concepts program advanced how many concepts to Phase II in its December 2026 awards?",
+        "answer": 11,
+        "unit": "concepts",
+        "min": 0,
+        "max": 50
+      }
+    ],
+    "bottom": {
+      "clue": "Netflix series with Ali Wong and Steven Yeun, now casting Season 3; also cow meat",
+      "answer": "Beef",
+      "alsoAccept": []
+    }
   }
 }
