@@ -2317,5 +2317,87 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-20": {
+    "surface": [
+      {
+        "topic": "Sports",
+        "question": "Arch Manning led Texas past Boise State in the CFP. His grandfather Archie spent most of his NFL career as quarterback of which team?",
+        "answer": "New Orleans Saints",
+        "wrong": [
+          "Dallas Cowboys",
+          "Green Bay Packers",
+          "Chicago Bears"
+        ]
+      },
+      {
+        "topic": "Music",
+        "question": "In December 2026, Ryman Hospitality took the Grand Ole Opry off the market. The Opry is in which city?",
+        "answer": "Nashville",
+        "wrong": [
+          "Memphis",
+          "Austin",
+          "Branson"
+        ]
+      },
+      {
+        "topic": "Games",
+        "question": "*Grand Theft Auto VI* is set in Leonida, a fictional version of which U.S. state?",
+        "answer": "Florida",
+        "wrong": [
+          "California",
+          "Texas",
+          "New York"
+        ]
+      },
+      {
+        "topic": "Movies",
+        "question": "Colman Domingo, joining a new Dwayne Johnson movie, played Mister in which 2023 musical film?",
+        "answer": "*The Color Purple*",
+        "wrong": [
+          "*Wicked*",
+          "*In the Heights*",
+          "*Dear Evan Hansen*"
+        ]
+      },
+      {
+        "topic": "Tech",
+        "question": "The \"harvest now, decrypt later\" strategy is a bet on what kind of future computers?",
+        "answer": "Quantum",
+        "wrong": [
+          "Analog",
+          "Optical",
+          "Neuromorphic"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "Montana QB Keali'i Ah Yat entered the transfer portal with how many career touchdown passes?",
+        "answer": 77,
+        "unit": "TD passes",
+        "min": 0,
+        "max": 350
+      },
+      {
+        "question": "Anya Taylor-Joy's *The Queen's Gambit* ran for how many episodes?",
+        "answer": 7,
+        "unit": "episodes",
+        "min": 0,
+        "max": 30
+      },
+      {
+        "question": "Niall Horan's One Direction started with how many members?",
+        "answer": 5,
+        "unit": "members",
+        "min": 0,
+        "max": 25
+      }
+    ],
+    "bottom": {
+      "clue": "Josh Allen's newly crowned AFC East champions; also invoices",
+      "answer": "Bills",
+      "alsoAccept": []
+    }
   }
 }
