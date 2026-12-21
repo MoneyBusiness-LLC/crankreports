@@ -2317,5 +2317,87 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-21": {
+    "surface": [
+      {
+        "topic": "Movies",
+        "question": "Timothée Chalamet, back hosting *SNL*, played Bob Dylan in which film?",
+        "answer": "*A Complete Unknown*",
+        "wrong": [
+          "*Walk the Line*",
+          "*Rocketman*",
+          "*Elvis*"
+        ]
+      },
+      {
+        "topic": "Movies",
+        "question": "Sylvester Stallone played which Vietnam veteran in *First Blood*?",
+        "answer": "John Rambo",
+        "wrong": [
+          "John McClane",
+          "John Matrix",
+          "John Kimble"
+        ]
+      },
+      {
+        "topic": "TV",
+        "question": "*The Gilded Age* creator Julian Fellowes also created which period drama?",
+        "answer": "*Downton Abbey*",
+        "wrong": [
+          "*Bridgerton*",
+          "*The Crown*",
+          "*Poldark*"
+        ]
+      },
+      {
+        "topic": "Sports",
+        "question": "Skeleton racers like Britain's Tabby Stoecker slide down the track in which position?",
+        "answer": "Face-down, head first",
+        "wrong": [
+          "Face-up, feet first",
+          "Seated, feet first",
+          "Kneeling, head first"
+        ]
+      },
+      {
+        "topic": "Science",
+        "question": "On the December solstice, the sun is directly overhead at which line of latitude?",
+        "answer": "Tropic of Capricorn",
+        "wrong": [
+          "Tropic of Cancer",
+          "Equator",
+          "Arctic Circle"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "OpenAI claims a proof of a Millennium Prize problem. How many such problems did the Clay Mathematics Institute name in 2000?",
+        "answer": 7,
+        "unit": "problems",
+        "min": 0,
+        "max": 30
+      },
+      {
+        "question": "Manchester United, bottom of the Premier League at Christmas 2026, have won how many top-flight English titles?",
+        "answer": 20,
+        "unit": "titles",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "question": "Brad Bird's *Ray Gunn* earned his best audience score yet. How many Oscars did his *The Incredibles* win?",
+        "answer": 2,
+        "unit": "Oscars",
+        "min": 0,
+        "max": 10
+      }
+    ],
+    "bottom": {
+      "clue": "How the Steelers and Ravens finished on Dec. 20, 2026; also a necktie",
+      "answer": "Tie",
+      "alsoAccept": []
+    }
   }
 }
