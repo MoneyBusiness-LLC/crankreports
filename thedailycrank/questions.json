@@ -2317,5 +2317,88 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-22": {
+    "surface": [
+      {
+        "topic": "Movies",
+        "question": "Liam Neeson says *Taken 4* won't happen. In *Taken*, his character warns he has \"a very particular set of\" what?",
+        "answer": "Skills",
+        "wrong": [
+          "Tools",
+          "Talents",
+          "Weapons"
+        ]
+      },
+      {
+        "topic": "Theater",
+        "question": "Daniel Radcliffe, who says he doesn't want to play Harry Potter again, won a 2024 Tony for which Broadway revival?",
+        "answer": "*Merrily We Roll Along*",
+        "wrong": [
+          "*Into the Woods*",
+          "*Company*",
+          "*Sweeney Todd*"
+        ]
+      },
+      {
+        "topic": "Music",
+        "question": "Jay-Z, headlining Super Bowl LXI's halftime show, celebrated which city in \"Empire State of Mind\"?",
+        "answer": "New York",
+        "wrong": [
+          "Chicago",
+          "Los Angeles",
+          "Philadelphia"
+        ]
+      },
+      {
+        "topic": "Sports",
+        "question": "Kevin Durant, dropped by Nike in December 2026, was drafted No. 2 overall in 2007 by which team?",
+        "answer": "Seattle SuperSonics",
+        "wrong": [
+          "Portland Trail Blazers",
+          "Atlanta Hawks",
+          "Memphis Grizzlies"
+        ]
+      },
+      {
+        "topic": "Science",
+        "question": "Antarctica's ozone hole was caused largely by which chemicals, phased out under the Montreal Protocol?",
+        "answer": "CFCs",
+        "wrong": [
+          "Carbon dioxide",
+          "Methane",
+          "Radon"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "NASA's 2001 Mars Odyssey orbiter, which ended its mission in December 2026, circled Mars for about how many years?",
+        "answer": 25,
+        "unit": "years",
+        "min": 0,
+        "max": 120
+      },
+      {
+        "question": "Haumea, the egg-shaped dwarf planet, spins once about every how many hours?",
+        "answer": 3.9,
+        "unit": "hours",
+        "min": 0,
+        "max": 20,
+        "step": 0.1
+      },
+      {
+        "question": "In an Oxford study, bees fed sterol-enriched engineered yeast reared up to how many times more larvae to the pupal stage?",
+        "answer": 15,
+        "unit": "times",
+        "min": 0,
+        "max": 70
+      }
+    ],
+    "bottom": {
+      "clue": "New England team that stunned the Chiefs on Dec. 21, 2026; also American Revolution supporters of the colonial cause",
+      "answer": "Patriots",
+      "alsoAccept": []
+    }
   }
 }
