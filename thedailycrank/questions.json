@@ -2317,5 +2317,87 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-23": {
+    "surface": [
+      {
+        "topic": "TV",
+        "question": "Jon Hamm, who says fake cigarettes \"shredded\" his voice, played Don Draper in which series?",
+        "answer": "*Mad Men*",
+        "wrong": [
+          "*Suits*",
+          "*Boardwalk Empire*",
+          "*The Sopranos*"
+        ]
+      },
+      {
+        "topic": "Sports",
+        "question": "Gennaro Gattuso, who just coached Lazio to the Supercoppa Italiana, won the 2006 World Cup with which country?",
+        "answer": "Italy",
+        "wrong": [
+          "France",
+          "Germany",
+          "Brazil"
+        ]
+      },
+      {
+        "topic": "Space",
+        "question": "NASA's Artemis III crew is set to launch on which rocket?",
+        "answer": "Space Launch System",
+        "wrong": [
+          "Falcon Heavy",
+          "Delta IV Heavy",
+          "Vulcan Centaur"
+        ]
+      },
+      {
+        "topic": "Music",
+        "question": "Rauw Alejandro, who just shared photos of his newborn son, is from which U.S. territory?",
+        "answer": "Puerto Rico",
+        "wrong": [
+          "Guam",
+          "U.S. Virgin Islands",
+          "American Samoa"
+        ]
+      },
+      {
+        "topic": "Sports",
+        "question": "MVP candidate Brock Purdy was the final pick of the 2022 NFL draft, earning which traditional nickname?",
+        "answer": "Mr. Irrelevant",
+        "wrong": [
+          "Mr. Unknown",
+          "Last Call",
+          "Mr. Nobody"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "Former Titans RB Chris Johnson, newly in the team's Ring of Honor, ran for how many yards in his \"CJ2K\" 2009 season?",
+        "answer": 2006,
+        "unit": "yards",
+        "min": 0,
+        "max": 9000
+      },
+      {
+        "question": "David Letterman hosted CBS's *Late Show* for how many years?",
+        "answer": 22,
+        "unit": "years",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "question": "The Large Magellanic Cloud, newly imaged by NASA, is about how many light-years from Earth?",
+        "answer": 163000,
+        "unit": "light-years",
+        "min": 0,
+        "max": 700000
+      }
+    ],
+    "bottom": {
+      "clue": "Seattle's NHL team; also a legendary sea monster",
+      "answer": "Kraken",
+      "alsoAccept": []
+    }
   }
 }
