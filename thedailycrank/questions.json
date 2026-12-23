@@ -2317,5 +2317,87 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-12": {
+    "surface": [
+      {
+        "topic": "Sports",
+        "question": "Hinkle Fieldhouse, which hosted the 2026 NBA Cup final, is the home arena of which college team?",
+        "answer": "Butler",
+        "wrong": [
+          "Indiana",
+          "Purdue",
+          "Notre Dame"
+        ]
+      },
+      {
+        "topic": "Books",
+        "question": "Tom Clancy's *Clear and Present Danger* features which recurring CIA hero?",
+        "answer": "Jack Ryan",
+        "wrong": [
+          "Jason Bourne",
+          "Jack Reacher",
+          "Mitch Rapp"
+        ]
+      },
+      {
+        "topic": "Music",
+        "question": "Charli xcx, stepping back from her solo career, released which album in 2024?",
+        "answer": "*Brat*",
+        "wrong": [
+          "*Midnights*",
+          "*Renaissance*",
+          "*SOS*"
+        ]
+      },
+      {
+        "topic": "TV",
+        "question": "SpongeBob, one of the characters in a new Nickelodeon life-sim game, lives in which undersea town?",
+        "answer": "Bikini Bottom",
+        "wrong": [
+          "Atlantis",
+          "Coral Cove",
+          "Seahaven"
+        ]
+      },
+      {
+        "topic": "Tech",
+        "question": "What is the name of Windows XP's famous default wallpaper of a green hill?",
+        "answer": "Bliss",
+        "wrong": [
+          "Serenity",
+          "Horizon",
+          "Meadow"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "UMG and Temasek's new joint venture to buy Chinese music catalogs has an initial equity commitment of about how many million dollars?",
+        "answer": 800,
+        "unit": "million dollars",
+        "min": 0,
+        "max": 4000
+      },
+      {
+        "question": "Gotye sued Doechii in December 2026 for at least how many million dollars over a sample?",
+        "answer": 10,
+        "unit": "million dollars",
+        "min": 0,
+        "max": 50
+      },
+      {
+        "question": "How many teams are in the NBA, as Adam Silver anticipates an expansion vote?",
+        "answer": 30,
+        "unit": "teams",
+        "min": 0,
+        "max": 150
+      }
+    ],
+    "bottom": {
+      "clue": "Tyson ___, who lost to Anthony Joshua in December 2026; also intense anger",
+      "answer": "Fury",
+      "alsoAccept": []
+    }
   }
 }
