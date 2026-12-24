@@ -2317,5 +2317,88 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-24": {
+    "surface": [
+      {
+        "topic": "Sports",
+        "question": "Connor McDavid, who announced in December 2026 that he and his wife are expecting, plays for which NHL team?",
+        "answer": "Edmonton Oilers",
+        "wrong": [
+          "Calgary Flames",
+          "Toronto Maple Leafs",
+          "Vancouver Canucks"
+        ]
+      },
+      {
+        "topic": "Sports",
+        "question": "Sophia Wilson, leaving the Portland Thorns, won Olympic gold with the USWNT in 2024 in which city?",
+        "answer": "Paris",
+        "wrong": [
+          "London",
+          "Tokyo",
+          "Los Angeles"
+        ]
+      },
+      {
+        "topic": "TV",
+        "question": "Taylor Sheridan, who says he refunded a teenage Jennifer Lawrence's acting class, co-created which Kevin Costner western series?",
+        "answer": "*Yellowstone*",
+        "wrong": [
+          "*Longmire*",
+          "*Deadwood*",
+          "*Justified*"
+        ]
+      },
+      {
+        "topic": "Movies",
+        "question": "Jennifer Lawrence played Katniss Everdeen in which film franchise?",
+        "answer": "*The Hunger Games*",
+        "wrong": [
+          "*Divergent*",
+          "*The Maze Runner*",
+          "*Twilight*"
+        ]
+      },
+      {
+        "topic": "TV",
+        "question": "Amanda Bynes got her start on which Nickelodeon sketch show?",
+        "answer": "*All That*",
+        "wrong": [
+          "*Saturday Night Live*",
+          "*MADtv*",
+          "*In Living Color*"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "Curiosity just passed NASA's Opportunity rover, which operated on Mars for how many sols before its last contact?",
+        "answer": 5111,
+        "unit": "sols",
+        "min": 0,
+        "max": 25000
+      },
+      {
+        "question": "Paramount+'s *Frisco King* drew how many million viewers worldwide in its first three days?",
+        "answer": 4.8,
+        "unit": "million viewers",
+        "min": 0,
+        "max": 20,
+        "step": 0.1
+      },
+      {
+        "question": "Friend's AI pendant, with its software, now costs how many dollars per month?",
+        "answer": 999,
+        "unit": "dollars",
+        "min": 0,
+        "max": 5000
+      }
+    ],
+    "bottom": {
+      "clue": "Sacramento's NBA team; also royal rulers",
+      "answer": "Kings",
+      "alsoAccept": []
+    }
   }
 }
