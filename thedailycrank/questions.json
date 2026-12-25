@@ -2317,5 +2317,87 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-25": {
+    "surface": [
+      {
+        "topic": "Music",
+        "question": "Bing Crosby's \"White Christmas\" was introduced in which 1942 film?",
+        "answer": "*Holiday Inn*",
+        "wrong": [
+          "*White Christmas*",
+          "*Going My Way*",
+          "*Meet Me in St. Louis*"
+        ]
+      },
+      {
+        "topic": "Sports",
+        "question": "Jake Paul, who lost to Cedric Doumbe by sixth-round TKO in December 2026, fought which boxing legend on Netflix in November 2024?",
+        "answer": "Mike Tyson",
+        "wrong": [
+          "Evander Holyfield",
+          "Floyd Mayweather",
+          "Oscar De La Hoya"
+        ]
+      },
+      {
+        "topic": "Movies",
+        "question": "David Fincher's new Netflix film follows Cliff Booth, Brad Pitt's character from which Tarantino film?",
+        "answer": "*Once Upon a Time in Hollywood*",
+        "wrong": [
+          "*Pulp Fiction*",
+          "*Django Unchained*",
+          "*Inglourious Basterds*"
+        ]
+      },
+      {
+        "topic": "TV",
+        "question": "Peacock's *The Traitors*, getting a special NBC airing, is hosted by whom?",
+        "answer": "Alan Cumming",
+        "wrong": [
+          "Andy Cohen",
+          "Tom Bergeron",
+          "Jeff Probst"
+        ]
+      },
+      {
+        "topic": "Tech",
+        "question": "What does the \"H\" in HTTP stand for?",
+        "answer": "Hypertext",
+        "wrong": [
+          "Hyperlink",
+          "High-speed",
+          "Host"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "Karl-Anthony Towns' new four-year Knicks extension is worth how many million dollars?",
+        "answer": 220,
+        "unit": "million dollars",
+        "min": 0,
+        "max": 1000
+      },
+      {
+        "question": "Gabriel Iglesias's new Netflix special, *Lone Star Fluffy*, is his how-manyth comedy special overall?",
+        "answer": 10,
+        "unit": "specials",
+        "min": 0,
+        "max": 50
+      },
+      {
+        "question": "In \"The Twelve Days of Christmas,\" how many gifts are given in total across all twelve days?",
+        "answer": 364,
+        "unit": "gifts",
+        "min": 0,
+        "max": 1500
+      }
+    ],
+    "bottom": {
+      "clue": "Santa's workshop helper; also Will Ferrell's 2003 holiday film",
+      "answer": "Elf",
+      "alsoAccept": []
+    }
   }
 }
