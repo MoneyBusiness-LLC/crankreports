@@ -2317,5 +2317,87 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-26": {
+    "surface": [
+      {
+        "topic": "Sports",
+        "question": "LeBron James faced son Bronny's Lakers on Christmas 2026 in his return to Los Angeles. Which team does LeBron now play for?",
+        "answer": "Philadelphia 76ers",
+        "wrong": [
+          "Cleveland Cavaliers",
+          "Miami Heat",
+          "Golden State Warriors"
+        ]
+      },
+      {
+        "topic": "Sports",
+        "question": "Micah Parsons, who \"went Grinch mode\" on Christmas, joined the Packers in a 2025 trade from which team?",
+        "answer": "Dallas Cowboys",
+        "wrong": [
+          "Philadelphia Eagles",
+          "New York Giants",
+          "Washington Commanders"
+        ]
+      },
+      {
+        "topic": "Movies",
+        "question": "In *Home Alone*, Macaulay Culkin's Kevin battles burglars played by Joe Pesci and whom?",
+        "answer": "Daniel Stern",
+        "wrong": [
+          "Danny DeVito",
+          "Michael Keaton",
+          "Steve Buscemi"
+        ]
+      },
+      {
+        "topic": "Space",
+        "question": "Star-forming region S106, NASA's Christmas \"Celestial Snow Angel,\" lies in which constellation?",
+        "answer": "Cygnus",
+        "wrong": [
+          "Orion",
+          "Lyra",
+          "Aquila"
+        ]
+      },
+      {
+        "topic": "Movies",
+        "question": "Shah Rukh Khan, star of the new film *King*, is often called the \"King of\" what?",
+        "answer": "Bollywood",
+        "wrong": [
+          "Hollywood",
+          "Tollywood",
+          "Mollywood"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "The Verge tried Instagram head Adam Mosseri's Negroni recipe. It costs about how many dollars to make?",
+        "answer": 300,
+        "unit": "dollars",
+        "min": 0,
+        "max": 1500
+      },
+      {
+        "question": "Nick Frost's Hagrid body double in HBO's *Harry Potter* stands how many inches tall?",
+        "answer": 89,
+        "unit": "inches",
+        "min": 0,
+        "max": 400
+      },
+      {
+        "question": "The original *Baywatch*, getting a Fox reboot with Stephen Amell, ran for how many seasons?",
+        "answer": 11,
+        "unit": "seasons",
+        "min": 0,
+        "max": 50
+      }
+    ],
+    "bottom": {
+      "clue": "Los Angeles NFL team beaten by the Seahawks on Christmas 2026; also male sheep",
+      "answer": "Rams",
+      "alsoAccept": []
+    }
   }
 }
