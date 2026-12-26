@@ -1,7 +1,7 @@
 {
  "spot": "La Jolla Shores",
  "model_run": "2026-12-26T12:00:00+00:00",
- "generated": "2026-12-26T17:41:01+00:00",
+ "generated": "2026-12-26T21:51:00+00:00",
  "hours": [
   {
    "time": "2026-12-26T12:00:00+00:00",
@@ -109,11 +109,7 @@
    ],
    "power_kw_m": 3.0,
    "tide_ft": 6.54,
-   "wind": {
-    "mph": 5,
-    "dir": 135.0,
-    "type": "cross"
-   }
+   "wind": null
   },
   {
    "time": "2026-12-26T21:00:00+00:00",
@@ -151,8 +147,8 @@
    "tide_ft": 3.727,
    "wind": {
     "mph": 5,
-    "dir": 315.0,
-    "type": "cross"
+    "dir": 270.0,
+    "type": "onshore"
    }
   },
   {
@@ -238,8 +234,8 @@
    "power_kw_m": 3.3,
    "tide_ft": -0.441,
    "wind": {
-    "mph": 10,
-    "dir": 0.0,
+    "mph": 5,
+    "dir": 315.0,
     "type": "cross"
    }
   },
@@ -287,8 +283,8 @@
    "tide_ft": 3.069,
    "wind": {
     "mph": 5,
-    "dir": 45.0,
-    "type": "cross"
+    "dir": 90.0,
+    "type": "offshore"
    }
   },
   {
@@ -335,8 +331,8 @@
    "tide_ft": 3.779,
    "wind": {
     "mph": 5,
-    "dir": 90.0,
-    "type": "offshore"
+    "dir": 45.0,
+    "type": "cross"
    }
   },
   {
@@ -383,8 +379,8 @@
    "tide_ft": 2.123,
    "wind": {
     "mph": 5,
-    "dir": 45.0,
-    "type": "cross"
+    "dir": 90.0,
+    "type": "offshore"
    }
   },
   {
@@ -423,8 +419,8 @@
    "tide_ft": 3.051,
    "wind": {
     "mph": 5,
-    "dir": 45.0,
-    "type": "cross"
+    "dir": 90.0,
+    "type": "offshore"
    }
   },
   {
@@ -470,7 +466,7 @@
    "power_kw_m": 4.6,
    "tide_ft": 5.668,
    "wind": {
-    "mph": 5,
+    "mph": 10,
     "dir": 0.0,
     "type": "cross"
    }
@@ -566,7 +562,7 @@
    "power_kw_m": 5.2,
    "tide_ft": 0.449,
    "wind": {
-    "mph": 10,
+    "mph": 15,
     "dir": 315.0,
     "type": "cross"
    }
@@ -614,7 +610,7 @@
    "power_kw_m": 5.8,
    "tide_ft": -0.557,
    "wind": {
-    "mph": 10,
+    "mph": 5,
     "dir": 45.0,
     "type": "cross"
    }
@@ -654,9 +650,9 @@
    "power_kw_m": 6.3,
    "tide_ft": 2.461,
    "wind": {
-    "mph": 10,
-    "dir": 90.0,
-    "type": "offshore"
+    "mph": 0,
+    "dir": null,
+    "type": "calm"
    }
   },
   {
@@ -694,9 +690,9 @@
    "power_kw_m": 6.9,
    "tide_ft": 4.158,
    "wind": {
-    "mph": 10,
-    "dir": 90.0,
-    "type": "offshore"
+    "mph": 5,
+    "dir": 135.0,
+    "type": "cross"
    }
   },
   {
@@ -734,7 +730,7 @@
    "power_kw_m": 7.1,
    "tide_ft": 2.701,
    "wind": {
-    "mph": 10,
+    "mph": 5,
     "dir": 90.0,
     "type": "offshore"
    }
@@ -1254,7 +1250,7 @@
    "power_kw_m": 18.9,
    "tide_ft": 2.576,
    "wind": {
-    "mph": 10,
+    "mph": 5,
     "dir": 270.0,
     "type": "onshore"
    }
@@ -1318,8 +1314,8 @@
    "power_kw_m": 16.5,
    "tide_ft": 1.585,
    "wind": {
-    "mph": 10,
-    "dir": 225.0,
+    "mph": 5,
+    "dir": 180.0,
     "type": "cross"
    }
   },
@@ -1415,7 +1411,7 @@
    "tide_ft": 2.345,
    "wind": {
     "mph": 15,
-    "dir": 180.0,
+    "dir": 135.0,
     "type": "cross"
    }
   },
@@ -1550,7 +1546,7 @@
    "power_kw_m": 6.4,
    "tide_ft": 2.99,
    "wind": {
-    "mph": 20,
+    "mph": 25,
     "dir": 180.0,
     "type": "cross"
    }
@@ -1598,7 +1594,7 @@
    "power_kw_m": 6.7,
    "tide_ft": 1.436,
    "wind": {
-    "mph": 20,
+    "mph": 25,
     "dir": 180.0,
     "type": "cross"
    }
@@ -1822,7 +1818,7 @@
    "power_kw_m": 14.0,
    "tide_ft": 1.303,
    "wind": {
-    "mph": 25,
+    "mph": 30,
     "dir": 180.0,
     "type": "cross"
    }
@@ -1926,7 +1922,7 @@
    "power_kw_m": 27.0,
    "tide_ft": 2.198,
    "wind": {
-    "mph": 25,
+    "mph": 30,
     "dir": 180.0,
     "type": "cross"
    }
@@ -1958,7 +1954,7 @@
    "power_kw_m": 21.5,
    "tide_ft": 1.804,
    "wind": {
-    "mph": 25,
+    "mph": 30,
     "dir": 180.0,
     "type": "cross"
    }
@@ -1990,7 +1986,7 @@
    "power_kw_m": 21.0,
    "tide_ft": 3.472,
    "wind": {
-    "mph": 25,
+    "mph": 30,
     "dir": 180.0,
     "type": "cross"
    }
@@ -2014,7 +2010,7 @@
    "power_kw_m": 30.6,
    "tide_ft": 5.071,
    "wind": {
-    "mph": 25,
+    "mph": 30,
     "dir": 180.0,
     "type": "cross"
    }
@@ -2038,8 +2034,8 @@
    "power_kw_m": 30.5,
    "tide_ft": 3.784,
    "wind": {
-    "mph": 25,
-    "dir": 180.0,
+    "mph": 30,
+    "dir": 225.0,
     "type": "cross"
    }
   },
@@ -2205,7 +2201,11 @@
    ],
    "power_kw_m": 35.5,
    "tide_ft": 2.143,
-   "wind": null
+   "wind": {
+    "mph": 20,
+    "dir": 270.0,
+    "type": "onshore"
+   }
   },
   {
    "time": "2027-01-02T09:00:00+00:00",
