@@ -2317,5 +2317,88 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-27": {
+    "surface": [
+      {
+        "topic": "Music",
+        "question": "Wham!'s \"Last Christmas\" is the U.K.'s Christmas No. 1 for a record third time. Wham! was George Michael and whom?",
+        "answer": "Andrew Ridgeley",
+        "wrong": [
+          "Simon Le Bon",
+          "Martin Kemp",
+          "Tony Hadley"
+        ]
+      },
+      {
+        "topic": "Movies",
+        "question": "In *It's a Wonderful Life*, James Stewart's George Bailey lives in which town?",
+        "answer": "Bedford Falls",
+        "wrong": [
+          "Mayberry",
+          "Stars Hollow",
+          "Grover's Corners"
+        ]
+      },
+      {
+        "topic": "Geography",
+        "question": "The North Pole sits in the middle of which ocean?",
+        "answer": "Arctic",
+        "wrong": [
+          "Atlantic",
+          "Pacific",
+          "Southern"
+        ]
+      },
+      {
+        "topic": "TV",
+        "question": "Tan France, set to host a revived *Fashion Police* in 2027, rose to fame on which Netflix makeover show?",
+        "answer": "*Queer Eye*",
+        "wrong": [
+          "*Love Is Blind*",
+          "*Selling Sunset*",
+          "*Nailed It!*"
+        ]
+      },
+      {
+        "topic": "Sports",
+        "question": "After Illinois won the Duke's Mayo Bowl in December 2026, coach Bret Bielema was doused in what?",
+        "answer": "Mayonnaise",
+        "wrong": [
+          "Ketchup",
+          "Gatorade",
+          "Mustard"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "Jets rookie David Bailey is chasing Jevon Kearse's rookie record. How many sacks did Kearse record as a rookie in 1999?",
+        "answer": 14.5,
+        "unit": "sacks",
+        "min": 0,
+        "max": 60,
+        "step": 0.1
+      },
+      {
+        "question": "Robert Eggers' *Werwulf* used how many liters of fake blood across makeup, costume and effects?",
+        "answer": 30,
+        "unit": "liters",
+        "min": 0,
+        "max": 150
+      },
+      {
+        "question": "Bengals veteran Samaje Perine rushed for a career-high how many yards against the Colts on Dec. 26, 2026?",
+        "answer": 137,
+        "unit": "yards",
+        "min": 0,
+        "max": 600
+      }
+    ],
+    "bottom": {
+      "clue": "What Ralphie is warned he'll \"shoot out\" in *A Christmas Story*; also the organ of sight",
+      "answer": "Eye",
+      "alsoAccept": []
+    }
   }
 }
