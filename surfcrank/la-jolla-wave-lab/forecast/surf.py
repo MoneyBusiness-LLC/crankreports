@@ -1,4 +1,4 @@
-"""Turn offshore wave partitions into breaking surf height at La Jolla Shores.
+"""Turn offshore wave partitions into breaking surf height at one beach ("spot").
 
 Input: the wave model (GFS-Wave) describes the sea ~8 km offshore as a few "partitions",
 separate wave trains that overlap, e.g. a long-period NW groundswell plus a short local
@@ -18,14 +18,19 @@ Per partition (Hs, T, direction):
   3. Komar-Gaughan breaker formula: Hb = 0.39 g^(1/5) (T H0^2)^(2/5).
      Longer-period waves shoal more, so they break bigger for the same offshore height.
 Partitions are independent wave trains, so their energies (H^2) add.
+
+Each beach is described by a `spot` dict from surfcrank/spots.json:
+  normal    direction the beach faces, deg (waves from here hit it head-on; Scripps 270)
+  open      (lo, hi) GUESS: directions with a clear path to the beach
+  taper     GUESS: degrees over which exposure fades to 0 outside `open`
+  shelter   GUESS: extra height factor for what the window can't see, e.g. the
+            Marine Room sits behind La Jolla Canyon's head (1.0 = none)
+The examples below use the Scripps settings: normal 270, open 255-300, taper 30, shelter 1.
 """
 import math
 
 G = 9.81                      # gravity, m/s^2
 RHO = 1025                    # seawater density, kg/m^3
-BEACH_NORMAL = 270            # beach faces west: waves from 270 deg hit it head-on
-OPEN = (255, 300)             # GUESS: directions with a fully open path to the beach
-TAPER = 30                    # GUESS: degrees over which exposure fades to 0 outside OPEN
 
 
 def angle_between(a, b):
@@ -41,33 +46,33 @@ def angle_between(a, b):
     return abs((a - b + 180) % 360 - 180)
 
 
-def exposure(dir_from):
+def exposure(dir_from, spot):
     """Fraction of a swell's height (0-1) that gets past the headlands, by direction.
 
     A rough stand-in for the real coastline. Point La Jolla blocks the south and the
     coast curves to the north, so only a window of directions has a clear path.
-        inside OPEN (255-300 deg)        -> 1.0, fully open
-        within TAPER (30 deg) outside it -> fades smoothly from 1 to 0 (cosine shape,
+        inside open (255-300 deg)        -> 1.0, fully open
+        within taper (30 deg) outside it -> fades smoothly from 1 to 0 (cosine shape,
                                             so there is no sudden jump at the edges)
         further outside                  -> 0.0, fully blocked
     Examples: 280 -> 1.0, 310 -> 0.87, 240 -> 0.71, 220 -> 0.0.
-    Both OPEN and TAPER are guesses; the buoy check suggested this window is too strict.
+    Both are guesses; at Scripps the buoy check suggested the window is too strict.
     """
-    lo, hi = OPEN
+    (lo, hi), taper = spot["open"], spot["taper"]
     # Inside the window: within half its width of its centre direction.
     if angle_between(dir_from, (lo + hi) / 2) <= (hi - lo) / 2:
         return 1.0
     # Outside: how many degrees past the nearer edge?
     gap = min(angle_between(dir_from, lo), angle_between(dir_from, hi))
-    # cos(0) = 1 at the edge, cos(90 deg) = 0 at TAPER degrees past it.
-    return math.cos(gap / TAPER * math.pi / 2) if gap < TAPER else 0.0
+    # cos(0) = 1 at the edge, cos(90 deg) = 0 at `taper` degrees past it.
+    return math.cos(gap / taper * math.pi / 2) if gap < taper else 0.0
 
 
-def nearshore(hs, dir_from):
+def nearshore(hs, dir_from, spot):
     """Height after refraction and sheltering, before shoaling/breaking (m).
 
     theta is the angle between where the swell comes from and straight out from the
-    beach (270). A swell hitting the beach at an angle bends as it reaches shallow water
+    beach (spot["normal"], 270 at Scripps). A swell hitting the beach at an angle bends as it reaches shallow water
     (the inshore end of each crest slows first), so the crest turns to face the beach.
     Turning spreads the same energy along a longer stretch of coast, so the height drops.
     For straight, parallel depth contours that factor is sqrt(cos(theta)):
@@ -75,18 +80,18 @@ def nearshore(hs, dir_from):
         theta = 30 deg (from 240 or 300)   -> x 0.93
         theta = 60 deg (from 210 or 330)   -> x 0.71
         theta >= 90 deg                    -> 0, the swell is heading out to sea
-    Then multiply by exposure() for the headlands.
+    Then multiply by exposure() for the headlands and by spot["shelter"].
     Example: nearshore(1.0, 300) -> 1.0 x 0.93 x 1.0  = 0.93 m
              nearshore(1.0, 240) -> 1.0 x 0.93 x 0.71 = 0.66 m
     The result is the "deep-water equivalent" height H0 that the breaker formula expects.
     """
-    theta = math.radians(angle_between(dir_from, BEACH_NORMAL))
+    theta = math.radians(angle_between(dir_from, spot["normal"]))
     if theta >= math.pi / 2:
         return 0.0                                    # travelling away from the beach
-    return hs * math.sqrt(math.cos(theta)) * exposure(dir_from)
+    return hs * math.sqrt(math.cos(theta)) * exposure(dir_from, spot) * spot["shelter"]
 
 
-def breaking_height(hs, period, dir_from):
+def breaking_height(hs, period, dir_from, spot):
     """Significant breaking height (m) for one partition: Komar-Gaughan (1972).
 
         Hb = 0.39 * g^(1/5) * (T * H0^2)^(2/5)
@@ -103,10 +108,10 @@ def breaking_height(hs, period, dir_from):
     mean period, which for a broad sea is slightly shorter (so slightly smaller surf).
     Example: 1 m from due west at 12 s -> 1.66 m breakers; at 16 s -> 1.87 m.
     """
-    return 0.39 * G ** 0.2 * (period * nearshore(hs, dir_from) ** 2) ** 0.4
+    return 0.39 * G ** 0.2 * (period * nearshore(hs, dir_from, spot) ** 2) ** 0.4
 
 
-def nearshore_hs(parts):
+def nearshore_hs(parts, spot):
     """Total Hs just outside the surf zone (m), e.g. at the 41 m-deep Scripps buoy.
 
     Used only by verify.py to compare with the buoy. It applies refraction and
@@ -114,10 +119,10 @@ def nearshore_hs(parts):
     then combines partitions the same way as surf(): energies add, so
     total = sqrt(H1^2 + H2^2 + ...). `_` skips the period and `*_` the kind label.
     """
-    return math.sqrt(sum(nearshore(hs, d) ** 2 for hs, _, d, *_ in parts))
+    return math.sqrt(sum(nearshore(hs, d, spot) ** 2 for hs, _, d, *_ in parts))
 
 
-def surf(parts):
+def surf(parts, spot):
     """Total and per-partition breaking height (m). This is what run.py calls.
 
     Wave energy is proportional to height squared, and independent wave trains add
@@ -125,12 +130,34 @@ def surf(parts):
         total = sqrt(Hb1^2 + Hb2^2 + ...)
     Returns (total, [Hb for each partition]); run.py shows the per-partition list as
     "swells" so you can see which swell makes the surf.
-    Example: surf([(1.0, 12, 270, "swell"), (0.5, 8, 290, "wind sea")]) -> (1.84, [1.66, 0.79]).
+    Example: surf([(1.0, 12, 270, "swell"), (0.5, 8, 290, "wind sea")], scripps) -> (1.84, [1.66, 0.79]).
     run.py reports total as the low end of the surf range and 1.27 x total as the high
     end (in a typical sea the biggest 10% of waves are ~1.27x the significant height).
     """
-    per = [breaking_height(hs, t, d) for hs, t, d, *_ in parts]
+    per = [breaking_height(hs, t, d, spot) for hs, t, d, *_ in parts]
     return math.sqrt(sum(h * h for h in per)), per
+
+
+def runup(parts, spot, slope):
+    """How high the wash runs up the beach above the still tide level (m): Stockdon et al. (2006).
+
+    Breaking waves push water up the beach face. The top 2% of uprushes reach
+        R2 = 1.1 * (0.35 * slope * sqrt(H0 * L0) + 0.5 * sqrt(H0 * L0 * (0.563 * slope^2 + 0.004)))
+    H0  deep-water-equivalent height reaching this beach: nearshore() of every partition,
+        energies combined
+    L0  deep-water wavelength, g T^2 / (2 pi), for the period of the biggest partition
+    slope  the beach face (rise / run); the Marine Room's is very flat, ~1:37
+    The first term is the wave set-up and swash riding up the slope; the second is the
+    slow "surf beat" surging that dominates on flat, dissipative beaches.
+    Add the tide to get the highest water level, e.g. to see if wash reaches the Marine
+    Room alley. Example: 0.3 m from 290 deg at 12 s, slope 0.027, shelter 1 -> 0.38 m.
+    """
+    near = [(nearshore(hs, d, spot), t) for hs, t, d, *_ in parts]
+    if not near:
+        return 0.0
+    h0 = math.sqrt(sum(h * h for h, _ in near))
+    l0 = G * max(near)[1] ** 2 / (2 * math.pi)           # period of the biggest partition
+    return 1.1 * (0.35 * slope * math.sqrt(h0 * l0) + 0.5 * math.sqrt(h0 * l0 * (0.563 * slope ** 2 + 0.004)))
 
 
 def wave_power(hs, period):
@@ -150,18 +177,19 @@ def wave_power(hs, period):
     return RHO * G ** 2 / (64 * math.pi) * hs ** 2 * period / 1000
 
 
-def wind_type(dir_from):
+def wind_type(dir_from, spot):
     """Label the wind relative to the beach: onshore, offshore, cross or calm.
 
-    dir_from is where the wind blows FROM (NWS convention). The beach faces west, so:
-        from the ocean (within 45 deg of 270) -> "onshore": pushes waves over and
+    dir_from is where the wind blows FROM (NWS convention). The beach faces spot["normal"]
+    (west, 270, at Scripps), so:
+        from the ocean (within 45 deg of the normal) -> "onshore": pushes waves over and
                                                  roughs them up, usually bad
-        from land (within 45 deg of 90)       -> "offshore": holds the faces up,
+        from land (within 45 deg of the opposite)      -> "offshore": holds the faces up,
                                                  clean surf, usually best
         anything in between                   -> "cross"
         None (NWS reports no direction)       -> "calm"
     """
     if dir_from is None:
         return "calm"
-    d = angle_between(dir_from, BEACH_NORMAL)   # 0 = straight off the ocean, 180 = off the land
+    d = angle_between(dir_from, spot["normal"])   # 0 = straight off the ocean, 180 = off the land
     return "onshore" if d < 45 else "offshore" if d > 135 else "cross"

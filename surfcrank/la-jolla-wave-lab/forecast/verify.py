@@ -12,6 +12,7 @@ import surf
 
 DAYS = 45
 OUT = Path(__file__).parent.parent / "data" / "verify.json"
+SCRIPPS = next(s for s in json.loads((Path(__file__).parents[2] / "spots.json").read_text()) if s["id"] == "scripps")
 
 obs = sources.buoy()
 now = datetime.now(timezone.utc)
@@ -23,7 +24,7 @@ while cycle < now - timedelta(hours=6):
         if t in obs:   # buoy reports at :00 and :30, so model hours match exactly
             rows.append({"time": t.isoformat(), "buoy_m": round(obs[t], 2),
                          "offshore_m": round(math.sqrt(sum(hs ** 2 for hs, *_ in parts)), 2),
-                         "nearshore_m": round(surf.nearshore_hs(parts), 2)})
+                         "nearshore_m": round(surf.nearshore_hs(parts, SCRIPPS), 2)})
     cycle += timedelta(hours=6)
 
 OUT.write_text(json.dumps(rows, indent=1))
