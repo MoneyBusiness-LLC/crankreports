@@ -47,6 +47,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add forecast.json archive
+          git add -A   # forecast.json (Scripps, legacy path), archive/ and one folder per spot
           git commit -m "Surf forecast, model run $(python -c 'import json; print(json.load(open("forecast.json"))["model_run"])')"
           git push

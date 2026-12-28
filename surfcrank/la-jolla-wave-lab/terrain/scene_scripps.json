@@ -1,23 +1,26 @@
 {
+ "spot": "scripps",
  "cell": 5,
  "x0": -700,
  "z0": -1150,
  "nx": 341,
  "nz": 461,
  "units": "cm above MLLW",
+ "normal": 270,
+ "rot": 0,
  "origin_utm11n": [
-  476104.0,
+  476104.4,
   3636454.3
  ],
+ "source": "USGS CoNED topobathymetric DEM (1 m, public domain), averaged to 5 m",
  "pier": {
   "gate": [
-   124.2,
+   123.7,
    -22.1
   ],
   "tip": [
-   -188.3,
+   -188.7,
    -127.9
   ]
- },
- "source": "USGS CoNED topobathymetric DEM (1 m, public domain), averaged to 5 m"
+ }
 }
