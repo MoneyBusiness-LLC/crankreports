@@ -2317,5 +2317,87 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-28": {
+    "surface": [
+      {
+        "topic": "Sports",
+        "question": "Paul Skenes, engaged to former LSU gymnast Olivia Dunne in December 2026, pitches for which MLB team?",
+        "answer": "Pittsburgh Pirates",
+        "wrong": [
+          "Cincinnati Reds",
+          "Detroit Tigers",
+          "Baltimore Orioles"
+        ]
+      },
+      {
+        "topic": "TV",
+        "question": "Kit Harington played Jon Snow in which series?",
+        "answer": "*Game of Thrones*",
+        "wrong": [
+          "*The Witcher*",
+          "*Vikings*",
+          "*The Last Kingdom*"
+        ]
+      },
+      {
+        "topic": "Music",
+        "question": "Frank Ocean, who surprised fans with a Christmas song in December 2026, released which album in 2016?",
+        "answer": "*Blonde*",
+        "wrong": [
+          "*Channel Orange*",
+          "*Nostalgia, Ultra*",
+          "*Igor*"
+        ]
+      },
+      {
+        "topic": "Weather",
+        "question": "Atmospheric rivers that soak California are nicknamed the \"Pineapple Express\" when they come from near which state?",
+        "answer": "Hawaii",
+        "wrong": [
+          "Florida",
+          "Alaska",
+          "Texas"
+        ]
+      },
+      {
+        "topic": "Sports",
+        "question": "The Steelers will start rookie QB Drew Allar in Week 17. Where did he play college football?",
+        "answer": "Penn State",
+        "wrong": [
+          "Ohio State",
+          "Michigan",
+          "Notre Dame"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "The Toronto Maple Leafs, who fired coach Jim Hiller in December 2026, have won how many Stanley Cups?",
+        "answer": 13,
+        "unit": "Cups",
+        "min": 0,
+        "max": 60
+      },
+      {
+        "question": "Jack Black voices Po in *Kung Fu Panda*. How many *Kung Fu Panda* feature films have been released?",
+        "answer": 4,
+        "unit": "films",
+        "min": 0,
+        "max": 20
+      },
+      {
+        "question": "Terry Crews' sitcom *Brooklyn Nine-Nine* ran for how many seasons?",
+        "answer": 8,
+        "unit": "seasons",
+        "min": 0,
+        "max": 40
+      }
+    ],
+    "bottom": {
+      "clue": "Jacksonville NFL team that handed the Cowboys a fourth straight loss on Dec. 27, 2026; also big spotted cats",
+      "answer": "Jaguars",
+      "alsoAccept": []
+    }
   }
 }
