@@ -2317,5 +2317,87 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-29": {
+    "surface": [
+      {
+        "topic": "TV",
+        "question": "*The Wire*, whose Season 4 \"corner boys\" reunited in a new video, is set in which city?",
+        "answer": "Baltimore",
+        "wrong": [
+          "Philadelphia",
+          "Detroit",
+          "Newark"
+        ]
+      },
+      {
+        "topic": "Music",
+        "question": "Miley Cyrus spent Christmas with her father, Billy Ray Cyrus. What was his 1992 hit?",
+        "answer": "\"Achy Breaky Heart\"",
+        "wrong": [
+          "\"Friends in Low Places\"",
+          "\"Boot Scootin' Boogie\"",
+          "\"Chattahoochee\""
+        ]
+      },
+      {
+        "topic": "Movies",
+        "question": "Tom Holland, star of 2026's *Spider-Man: Brand New Day*, first played Spider-Man in which 2016 film?",
+        "answer": "*Captain America: Civil War*",
+        "wrong": [
+          "*Avengers: Age of Ultron*",
+          "*Ant-Man*",
+          "*Doctor Strange*"
+        ]
+      },
+      {
+        "topic": "Anime",
+        "question": "Who is the main character of *Demon Slayer*?",
+        "answer": "Tanjiro Kamado",
+        "wrong": [
+          "Naruto Uzumaki",
+          "Monkey D. Luffy",
+          "Izuku Midoriya"
+        ]
+      },
+      {
+        "topic": "Sports",
+        "question": "Nuggets star Nikola Jokic is from which country?",
+        "answer": "Serbia",
+        "wrong": [
+          "Croatia",
+          "Slovenia",
+          "Greece"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "Alex Ovechkin reached how many career NHL points with an assist against Edmonton on Dec. 28, 2026?",
+        "answer": 1700,
+        "unit": "points",
+        "min": 0,
+        "max": 7000
+      },
+      {
+        "question": "A newly described Denisovan forearm bone from China is roughly how many years old?",
+        "answer": 140000,
+        "unit": "years",
+        "min": 0,
+        "max": 600000
+      },
+      {
+        "question": "*Jumanji: Open World* is new this year. In 1995's *Jumanji*, Alan Parrish is trapped in the game for how many years?",
+        "answer": 26,
+        "unit": "years",
+        "min": 0,
+        "max": 120
+      }
+    ],
+    "bottom": {
+      "clue": "Detroit NFL team that won its fourth straight by beating the Giants on Dec. 28, 2026; also big cats",
+      "answer": "Lions",
+      "alsoAccept": []
+    }
   }
 }
