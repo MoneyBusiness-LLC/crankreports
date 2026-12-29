@@ -1,0 +1,5 @@
+# Terrain bake scripts (terrain/*.py), run locally, not by the forecast workflow
+numpy
+tifffile
+laspy[lazrs]
+pillow

@@ -20,7 +20,7 @@ from pathlib import Path
 
 import numpy as np
 
-from geo import load, to_utm
+from geo import TERRAIN, load, to_utm
 
 CELL = 5                           # m
 X = (-700, 1000)                   # scene x range (m): 700 m offshore to 1 km inland
@@ -41,6 +41,31 @@ def height(e, n):
     ac = np.clip(((e - ax0) / acell).astype(int), 0, area.shape[1] - 1)
     z = np.where(inside, near[np.clip(r, 0, near.shape[0] - 1), np.clip(c, 0, near.shape[1] - 1)], area[ar, ac])
     return z + NAVD88_ABOVE_MLLW
+
+
+def alley_floor(spot, path):
+    """Alley floor height (m above MLLW) every metre along path (scene x, z), from the lidar ground
+    points (lidar.py) within 1.2 m of the path, gaps filled linearly; None without lidar data.
+    The bare-earth DEM smooths the steps at the beach end away, the lidar ground points keep them."""
+    f = TERRAIN / f"lidar_{spot['id']}.npz"
+    if not f.exists():
+        return None
+    lid = np.load(f)
+    g, x0, z0 = lid["ground"] + 0.15, int(lid["x0"]), int(lid["z0"])   # + 0.15: lidar ground sits 0.15 m below CoNED
+    pts = []
+    for (xa, za), (xb, zb) in zip(path, path[1:]):
+        L = math.hypot(xb - xa, zb - za)
+        pts += [(xa + (xb - xa) * t / L, za + (zb - za) * t / L) for t in np.arange(0, L, 1.0)]
+    pts.append(tuple(path[-1]))
+    h = []
+    for x, z in pts:
+        i, j = int(x - x0), int(z - z0)
+        win = g[j - 1:j + 2, i - 1:i + 2]
+        h.append(np.nanmin(win) if np.isfinite(win).any() else np.nan)
+    h = np.array(h)
+    ok = np.isfinite(h)
+    h = np.interp(np.arange(len(h)), np.flatnonzero(ok), h[ok])
+    return [round(float(v), 2) for v in h]
 
 
 def bake(spot):
@@ -73,14 +98,12 @@ def bake(spot):
             "source": "USGS CoNED topobathymetric DEM (1 m, public domain), averaged to 5 m"}
     if "pier" in sc:
         meta["pier"] = {k: to_scene(*sc["pier"][k]) for k in ("gate", "tip")}
-    if "buildings" in sc:   # OpenStreetMap footprints, extruded by the page
-        meta["buildings"] = [{"name": b["name"], "height_m": b["height_m"], "path": [to_scene(*p) for p in b["path"]]}
-                             for b in sc["buildings"]]
-    if "alley" in spot:   # path from the street to the beach, with ground heights along it
-        pts = [to_scene(*p) for p in spot["alley"]["path"]]
+    if "alley" in spot:   # path from the street to the beach, seawalls, wall heights; see spots.json
         a = spot["alley"]
-        meta["alley"] = {"path": pts, "mouth_ft": a["mouth_ft"], "width_m": a["width_m"],
-                         "seawall": {"path": [to_scene(*p) for p in a["seawall"]["path"]], "top_m": a["seawall"]["top_m"]}}
+        path = [to_scene(*p) for p in a["path"]]
+        meta["alley"] = {"path": path, "mouth_ft": a["mouth_ft"], "width_m": a["width_m"], "walls": a.get("walls", {}),
+                         "seawall": {"path": [to_scene(*p) for p in a["seawall"]["path"]], "top_m": a["seawall"]["top_m"]},
+                         "floor": alley_floor(spot, path)}
     out.with_suffix(".json").write_text(json.dumps(meta, indent=1))
     print(f"{spot['id']}: {nx} x {nz} cells, {grid.min():.1f} to {grid.max():.1f} m above MLLW, "
           f"{out.with_suffix('.bin').stat().st_size / 1e3:.0f} KB, faces {spot['normal']} deg, origin E {e0:.0f} N {n0:.0f}")

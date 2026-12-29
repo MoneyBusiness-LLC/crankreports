@@ -187,11 +187,14 @@ const JC=NZ/2;
 
 const ren=new T3.WebGLRenderer({antialias:true});
 ren.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
+ren.shadowMap.enabled=true;ren.shadowMap.type=T3.PCFSoftShadowMap;
 fig.prepend(ren.domElement);
 const scene=new T3.Scene();
 const cam=new T3.PerspectiveCamera(50,1,0.5,4000);
-const hemi=new T3.HemisphereLight(0xffffff,0x5a4a3a,0.6);scene.add(hemi);
-const sun=new T3.DirectionalLight(0xffffff,1);scene.add(sun);
+const hemi=new T3.HemisphereLight(0xffffff,0x8a7a64,0.6);scene.add(hemi);   // ground colour: light bounced off sand and stucco
+const sun=new T3.DirectionalLight(0xffffff,1);scene.add(sun);scene.add(sun.target);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0005;sun.shadow.normalBias=0.5;
+const SUN=new T3.Vector3(0.35,1,0.45).normalize();let shadowS=0;   // direction to the sun (set by setLight)
 scene.fog=new T3.Fog(0xcfe5f1,220,900);
 
 // sky dome
@@ -231,14 +234,14 @@ const idx=[];
 for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const a=j*CW+i,b=a+1,c=a+CW,d=c+1;idx.push(a,c,b,b,c,d)}
 wg.setIndex(idx);
 const water=new T3.Mesh(wg,new T3.MeshPhongMaterial({vertexColors:true,shininess:90,specular:0x6f8f99,side:T3.DoubleSide}));
-water.frustumCulled=false;scene.add(water);
+water.frustumCulled=false;water.receiveShadow=true;scene.add(water);
 
 const AA=new Float32Array(NV),PH=new Float32Array(NV),KK=new Float32Array(NV),LE=new Float32Array(NV),FO=new Float32Array(NV),QQ=new Float32Array(NV),RR=new Float32Array(NV),CT=new Float32Array(NV),ST=new Float32Array(NV),ZB=new Float32Array(NV),DS=new Float32Array(NV),NS=new Float32Array(NV);
 const DRY=new Uint8Array(NV), IB=new Int16Array(NZ+1);
 for(let v=0;v<NV;v++){const s=Math.sin(v*12.9898)*43758.5453;NS[v]=s-Math.floor(s)}
 
 // ground mesh: one vertex per terrain cell, coloured by paintGround() whenever the tide changes
-let gg=null,gcol=null,SL=null,SH=null;
+let gg=null,gcol=null,SL=null,SH=null,gmesh=null;
 function buildGround(){
  const t=TER,n=t.nx*t.nz,gp=new Float32Array(n*3);gcol=new Float32Array(n*3);SL=new Float32Array(n);SH=new Float32Array(n);
  for(let j=0;j<t.nz;j++){let shore=-1;
@@ -251,7 +254,8 @@ function buildGround(){
  const id=new Uint32Array((t.nx-1)*(t.nz-1)*6);let k=0;
  for(let j=0;j<t.nz-1;j++)for(let i=0;i<t.nx-1;i++){const a=j*t.nx+i,b=a+1,c=a+t.nx,d=c+1;id.set([a,c,b,b,c,d],k);k+=6}
  gg.setIndex(new T3.BufferAttribute(id,1));gg.computeVertexNormals();
- scene.add(new T3.Mesh(gg,new T3.MeshLambertMaterial({vertexColors:true,side:T3.DoubleSide})));
+ gmesh=new T3.Mesh(gg,new T3.MeshStandardMaterial({vertexColors:true,roughness:0.95,metalness:0,side:T3.DoubleSide}));
+ gmesh.receiveShadow=true;scene.add(gmesh);
 }
 // RUNUP (m): how far the wash runs up the beach above the tide (forecast in Now mode, else from the
 // sliders; only for spots with an alley). The ground it reaches is drawn wet, its top edge as a foam line.
@@ -259,12 +263,13 @@ let paintedKey=null,RUNUP=0;
 function paintGround(){
  const key=tide+'/'+RUNUP;if(paintedKey===key)return;paintedKey=key;
  const H=TER.h,top=tide+Math.max(0.35,RUNUP);
- for(let v=0;v<H.length;v++){const h=H[v],s=0.93+0.07*NS[v%NS.length];let c;
+ for(let v=0;v<H.length;v++){const h=H[v];let s=0.93+0.07*NS[v%NS.length],c;
   if(RUNUP>0.35&&h<top&&h>=top-0.2)c=[0.93,0.93,0.90];                         // highest wash: foam line
   else if(h<top)c=h<tide-4?[0.48,0.44,0.36]:[0.62,0.52,0.38];                   // seafloor / wet sand
   else if(SH[v]>=0&&SH[v]<90&&h<6&&SL[v]<0.25)c=[0.89,0.80,0.62];               // dry beach sand
   else if(SL[v]>0.7)c=[0.72,0.62,0.48];                                          // cliffs and bluffs
   else{const n=NS[(v*7)%NS.length];c=[0.40+0.10*n,0.47+0.08*n,0.31]}            // scrub and lawns
+  if(PHOTO){const w=Math.max(clamp((h-2.5)/1.0,0,1),SH[v]<0?0:clamp((SH[v]-100)/20,0,1));c=c.map(x=>x+(1-x)*w);s+=(1-s)*w}   // land: the aerial photo shows instead (photo_<id>.jpg is white below ~3 m)
   gcol[v*3]=c[0]*s;gcol[v*3+1]=c[1]*s;gcol[v*3+2]=c[2]*s}
  gg.attributes.color.needsUpdate=true;
 }
@@ -308,6 +313,7 @@ function setPier(){
  const [gx,gz]=TER.pier.gate,[tx,tz]=TER.pier.tip,L=Math.hypot(tx-gx,tz-gz);
  const ux=(tx-gx)/L,uz=(tz-gz)/L;
  pier.position.set(gx,0,gz);pier.rotation.y=Math.atan2(uz,-ux);   // local -x -> toward the tip
+ pier.traverse(o=>{if(o.isMesh)o.castShadow=true});
  // "Under pier" camera: 125 m out from the start (just inland of the low-tide line), looking along the pier
  Object.assign(VIEWS.under,{t:[gx+465*ux,3.4,gz+465*uz],yaw:Math.atan2(-uz,-ux)});
 }
@@ -325,62 +331,69 @@ function placePier(){
  const zb=groundUnder(PX0-7,PZ),h=DECK-zb+1;abut.scale.y=h;abut.position.set(-(PX0-7),zb+h/2-0.5,PZ);
 }
 
-// The alley (spots with one, e.g. the Marine Room), shaped after photos of it: the OpenStreetMap path
-// from the street to the beach as a stepped concrete lane (width_m) between a block wall on the south
-// side and the Marine Room's stone wall on the north, with a sloped concrete ledge along its foot;
-// seawalls along the shoreline either side of the mouth (OSM shoreline, top_m above MLLW); an orange
-// line across the mouth. Wall heights are estimates. The wash has to reach mouth_ft to come up the alley.
-const ALLEY_WALL={south:3.5,ledge:1.2,ledgeW:1.0,stone:5};   // m above the lane
-function samplePath(P,step){const pts=[];
+// The alley (spots with one, e.g. the Marine Room), from photos and lidar: the OpenStreetMap path from
+// the street to the beach (its end moved to the seawall seen in the lidar) as a stepped concrete lane
+// (width_m) whose floor follows the lidar ground points (alley.floor, every metre); a block wall on the
+// south side; the Marine Room's stone wall on the north with a sloped concrete ledge along its foot;
+// seawalls traced from the lidar (alley.seawall, tops in m above MLLW) with terraces behind; an orange line
+// across the mouth. Wall tops (alley.walls) are lidar readings. The wash has to reach mouth_ft to come up.
+const ALLEY_WALL={south:3.5,ledge:1.2,ledgeW:1.0,stone:5};   // fallbacks, m above the lane
+const stdMat=(color,o={})=>new T3.MeshStandardMaterial(Object.assign({color,roughness:0.9,metalness:0,side:T3.DoubleSide},o));
+function samplePath(P,step,vals){const pts=[];   // points every `step` m along P; with vals (one per vertex), each point also gets its interpolated value
  for(let k=0;k+1<P.length;k++){const [x0,z0]=P[k],[x1,z1]=P[k+1],L=Math.hypot(x1-x0,z1-z0);
-  for(let s=0;s<L;s+=step)pts.push([x0+(x1-x0)*s/L,z0+(z1-z0)*s/L])}
- pts.push(P[P.length-1]);return pts}
+  for(let s=0;s<L;s+=step)pts.push([x0+(x1-x0)*s/L,z0+(z1-z0)*s/L,vals?vals[k]+(vals[k+1]-vals[k])*s/L:0])}
+ const e=P[P.length-1];pts.push([e[0],e[1],vals?vals[vals.length-1]:0]);return pts}
 function buildAlley(){
  const a=TER.alley;if(!a)return;
- const W=a.width_m||3,A=ALLEY_WALL,P=a.path,pts=samplePath(P,1),n=pts.length;
+ const W=a.width_m||3,A=ALLEY_WALL,WT=a.walls||{},P=a.path,pts=samplePath(P,1),n=pts.length;
+ const floor=a.floor&&a.floor.length===n?a.floor:null;
  const geo={lane:[],block:[],stone:[],ledge:[],sea:[],terrace:[]},quad=(arr,p,q,r,t)=>arr.push(...p,...q,...r,...q,...t,...r);
- // at each sample: ground height and the sideways unit vector (sx, sz), pointing to the north (Marine Room) side
+ // at each sample: floor height and the sideways unit vector (sx, sz), pointing to the north (Marine Room) side
  const F=pts.map(([x,z],q)=>{const [x2,z2]=pts[Math.min(q+1,n-1)],[x1,z1]=pts[Math.max(q-1,0)],L=Math.hypot(x2-x1,z2-z1);
-  return {x,z,sx:-(z2-z1)/L,sz:(x2-x1)/L,y:zbOf(-x,z)}});
- const at=(f,side,y)=>[f.x+f.sx*side,y,f.z+f.sz*side];
+  const y=floor?floor[q]:zbOf(-x,z)+0.1;
+  return {x,z,sx:-(z2-z1)/L,sz:(x2-x1)/L,y,
+   south:WT.south_top_m?Math.max(y+2,WT.south_top_m):y+A.south,               // wall tops, m above MLLW
+   ledge:WT.ledge_top_m?Math.max(y+0.9,WT.ledge_top_m):y+A.ledge,
+   stone:WT.north_top_m?Math.max(y+2.5,WT.north_top_m):y+A.stone}});
+ const at=(f,side,y)=>[f.x+f.sx*side,y,f.z+f.sz*side],o=W/2+A.ledgeW;
  for(let k=0;k+1<n;k++){
-  const f=F[k],g=F[k+1],tread=(f.y+g.y)/2+0.1,next=k+2<n?(g.y+F[k+2].y)/2+0.1:tread;
+  const f=F[k],g=F[k+1],tread=(f.y+g.y)/2,next=k+2<n?(g.y+F[k+2].y)/2:tread;
   quad(geo.lane,at(f,W/2,tread),at(g,W/2,tread),at(f,-W/2,tread),at(g,-W/2,tread));                  // tread
   quad(geo.lane,at(g,W/2,tread),at(g,W/2,next),at(g,-W/2,tread),at(g,-W/2,next));                     // riser
-  quad(geo.block,at(f,-W/2,f.y-1),at(g,-W/2,g.y-1),at(f,-W/2,f.y+A.south),at(g,-W/2,g.y+A.south));    // south wall
-  quad(geo.ledge,at(f,W/2,f.y-1),at(g,W/2,g.y-1),at(f,W/2,f.y+A.ledge),at(g,W/2,g.y+A.ledge));        // ledge face
-  const o=W/2+A.ledgeW;
-  quad(geo.ledge,at(f,W/2,f.y+A.ledge),at(g,W/2,g.y+A.ledge),at(f,o,f.y+A.ledge+0.3),at(g,o,g.y+A.ledge+0.3));   // sloped top
-  quad(geo.stone,at(f,o,f.y+A.ledge+0.3),at(g,o,g.y+A.ledge+0.3),at(f,o,f.y+A.stone),at(g,o,g.y+A.stone))}       // stone wall
- const m=F[n-1],o=W/2+A.ledgeW;   // ledge end at the mouth
- quad(geo.ledge,at(m,W/2,m.y-1),at(m,o,m.y-1),at(m,W/2,m.y+A.ledge),at(m,o,m.y+A.ledge+0.3));
- // seawalls: face on the shoreline from below the sand to top_m, with a 6 m terrace behind (the Marine Room's
- // floor, the patio to the south); left open where the alley and its ledge cross
+  quad(geo.block,at(f,-W/2,f.y-1),at(g,-W/2,g.y-1),at(f,-W/2,f.south),at(g,-W/2,g.south));            // south wall
+  quad(geo.ledge,at(f,W/2,f.y-1),at(g,W/2,g.y-1),at(f,W/2,f.ledge),at(g,W/2,g.ledge));                // ledge face
+  quad(geo.ledge,at(f,W/2,f.ledge),at(g,W/2,g.ledge),at(f,o,f.ledge+0.3),at(g,o,g.ledge+0.3));        // sloped top
+  quad(geo.stone,at(f,o,f.ledge+0.3),at(g,o,g.ledge+0.3),at(f,o,f.stone),at(g,o,g.stone))}            // stone wall
+ const m=F[n-1];   // ledge end at the mouth
+ quad(geo.ledge,at(m,W/2,m.y-1),at(m,o,m.y-1),at(m,W/2,m.ledge),at(m,o,m.ledge+0.3));
+ // seawalls: face from below the sand to its top, with an 8 m terrace behind (the Marine Room's floor,
+ // the patios to the south); left open where the alley and its ledge cross
  const inAlley=(x,z)=>{let d=1e9;const c=(A.ledgeW)/2;   // distance from the centre line of lane + ledge
   for(let k=0;k+1<n;k++){const ax=F[k].x+F[k].sx*c,az=F[k].z+F[k].sz*c,bx=F[k+1].x+F[k+1].sx*c,bz=F[k+1].z+F[k+1].sz*c;
    const L2=(bx-ax)**2+(bz-az)**2,u=clamp(((x-ax)*(bx-ax)+(z-az)*(bz-az))/L2,0,1);d=Math.min(d,Math.hypot(x-ax-u*(bx-ax),z-az-u*(bz-az)))}
   return d<(W+A.ledgeW)/2+0.2};
- if(a.seawall){const S=samplePath(a.seawall.path,1),top=a.seawall.top_m;
-  for(let k=0;k+1<S.length;k++){const [x0,z0]=S[k],[x1,z1]=S[k+1];
+ if(a.seawall){const tops=Array.isArray(a.seawall.top_m)?a.seawall.top_m:a.seawall.path.map(()=>a.seawall.top_m);
+  const S=samplePath(a.seawall.path,1,tops);
+  for(let k=0;k+1<S.length;k++){const [x0,z0,t0]=S[k],[x1,z1,t1]=S[k+1];
    if(inAlley((x0+x1)/2,(z0+z1)/2))continue;
-   const L=Math.hypot(x1-x0,z1-z0);let ix=-(z1-z0)/L,iz=(x1-x0)/L;if(ix<0){ix=-ix;iz=-iz}   // (ix, iz): inland
+   const L=Math.hypot(x1-x0,z1-z0);if(L<0.05)continue;let ix=-(z1-z0)/L,iz=(x1-x0)/L;if(ix<0){ix=-ix;iz=-iz}   // (ix, iz): inland
    const b=Math.min(zbOf(-x0,z0),zbOf(-x1,z1))-2;
-   quad(geo.sea,[x0,b,z0],[x1,b,z1],[x0,top,z0],[x1,top,z1]);
-   for(let j=0;j<6;j++){const p=(x,z,d)=>[x+ix*d,top,z+iz*d];
-    if(!inAlley((x0+x1)/2+ix*(j+0.5),(z0+z1)/2+iz*(j+0.5)))quad(geo.terrace,p(x0,z0,j),p(x1,z1,j),p(x0,z0,j+1),p(x1,z1,j+1))}}}
+   quad(geo.sea,[x0,b,z0],[x1,b,z1],[x0,t0,z0],[x1,t1,z1]);
+   for(let j=0;j<8;j++){const p=(x,z,y,d)=>[x+ix*d,y,z+iz*d];
+    if(!inAlley((x0+x1)/2+ix*(j+0.5),(z0+z1)/2+iz*(j+0.5)))quad(geo.terrace,p(x0,z0,t0,j),p(x1,z1,t1,j),p(x0,z0,t0,j+1),p(x1,z1,t1,j+1))}}}
  const mesh=(arr,color)=>{if(!arr.length)return;const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(arr,3));g.computeVertexNormals();
-  scene.add(new T3.Mesh(g,new T3.MeshLambertMaterial({color,side:T3.DoubleSide})))};
- mesh(geo.lane,0x9d978d);mesh(geo.block,0xb5a892);mesh(geo.stone,0x8a6c52);mesh(geo.ledge,0xb09e82);mesh(geo.sea,0xb4ad9f);mesh(geo.terrace,0xa9a293);
+  const me=new T3.Mesh(g,stdMat(color));me.castShadow=me.receiveShadow=true;scene.add(me)};
+ mesh(geo.lane,0xaaa498);mesh(geo.block,0xcabda6);mesh(geo.stone,0x9a7a5c);mesh(geo.ledge,0xc2b192);mesh(geo.sea,0xc4bdae);mesh(geo.terrace,0xb8b1a2);
  const [mx,mz]=P[P.length-1],[px,pz]=P[P.length-2],L=Math.hypot(px-mx,pz-mz),ix=(px-mx)/L,iz=(pz-mz)/L;   // (ix, iz): into the alley
  const bar=new T3.Mesh(new T3.BoxGeometry(0.3,0.1,W),new T3.MeshLambertMaterial({color:0xff6b4a}));
  bar.position.set(mx,m.y+0.15,mz);bar.rotation.y=Math.atan2(-iz,ix);scene.add(bar);
  // "Alley" camera, as in the photo from the steps: 5 m up the alley at eye height, looking out to sea
- const c=F[Math.max(0,n-6)],cy=c.y+0.1+1.6,d=200,pitch=0.1;
+ const c=F[Math.max(0,n-6)],cy=c.y+1.6,d=200,pitch=0.1;
  VIEWS.alley={t:[c.x-ix*d,cy-d*Math.sin(pitch),c.z-iz*d],yaw:Math.atan2(iz,ix),pitch,dist:d};
  // "Drone" camera, as in the drone photo: above the water off the mouth, looking down at it
- VIEWS.drone={t:[mx,m.y+1,mz],yaw:Math.atan2(-iz,-ix)+0.35,pitch:1.0,dist:24};
- // Beach cam for this spot: above and behind the alley mouth, looking out over the break
- const bx=mx+15*ix,bz=mz+15*iz,by=zbOf(-bx,bz)+12,bp=0.07;
+ VIEWS.drone={t:[mx,m.y+1,mz],yaw:Math.atan2(-iz,-ix)+0.35,pitch:1.2,dist:34};
+ // Beach cam for this spot: 9 m above the alley mouth (clear of the walls), looking out over the break
+ const bx=mx+ix,bz=mz+iz,by=m.y+9,bp=0.07;
  VIEWS.cam={t:[bx-ix*205,by-205*Math.sin(bp),bz-iz*205],yaw:Math.atan2(iz,ix),pitch:bp,dist:205};
  Object.assign(cur,JSON.parse(JSON.stringify(VIEWS.cam)));goal=JSON.parse(JSON.stringify(VIEWS.cam));
  const b=$('views').querySelector('[data-v=under]');b.dataset.v='alley';b.textContent='Alley';
@@ -391,7 +404,11 @@ function buildAlley(){
 let swash=null,swashEdge={key:null,x:0};
 function buildSwash(){
  if(!TER.alley)return;const [mx,mz]=TER.alley.path[TER.alley.path.length-1];
- swash=new T3.Mesh(new T3.PlaneGeometry(1,120),new T3.MeshLambertMaterial({color:0x5fb0bf,transparent:true,opacity:0.85}));
+ const cv=document.createElement('canvas');cv.width=cv.height=64;const cx=cv.getContext('2d'),img=cx.createImageData(64,64);
+ for(let y=0;y<64;y++)for(let x=0;x<64;x++){   // alpha: fades out at both ends along the beach and at the seaward edge
+  const v=clamp(Math.min(y,63-y)/20,0,1),u=clamp(x/22,0,1),o=(y*64+x)*4;img.data[o]=img.data[o+1]=img.data[o+2]=255*v*u;img.data[o+3]=255}
+ cx.putImageData(img,0,0);
+ swash=new T3.Mesh(new T3.PlaneGeometry(1,160),new T3.MeshLambertMaterial({color:0xa6d8de,transparent:true,opacity:0.7,alphaMap:new T3.CanvasTexture(cv),depthWrite:false}));
  swash.rotation.x=-Math.PI/2;swash.userData={mx,mz};scene.add(swash);
 }
 function stepSwash(t){
@@ -401,19 +418,46 @@ function stepSwash(t){
  const ph=(t/P.t)%1,f=ph<0.35?Math.sin(ph/0.35*Math.PI/2):Math.cos((ph-0.35)/0.65*Math.PI/2);   // quick run-up, slower backwash
  swash.position.y=tide+0.04+RUNUP*f;swash.visible=RUNUP>0.05;
 }
-// Real buildings (OpenStreetMap footprints, heights estimated): extruded from below the ground.
-function buildRealBuildings(){
- for(const bd of TER.buildings||[]){
-  const ys=bd.path.map(([x,z])=>zbOf(-x,z)),base=Math.min(...ys)-1,top=ys.reduce((s,y)=>s+y,0)/ys.length+bd.height_m;
-  const pts=bd.path.map(([x,z])=>new T3.Vector2(x,z));if(pts[0].distanceTo(pts[pts.length-1])<0.01)pts.pop();   // OSM closes rings by repeating the first point
-  const g=new T3.ExtrudeGeometry(new T3.Shape(pts),{depth:top-base,bevelEnabled:false});g.rotateX(Math.PI/2);g.translate(0,top,0);   // shape (x, z), extruded down from the roof
-  scene.add(new T3.Mesh(g,new T3.MeshLambertMaterial({color:0xece7dc,side:T3.DoubleSide})))}
+// Real buildings and aerial photo (terrain/city.py): every OpenStreetMap footprint in the scene with its
+// roof at the lidar height, and the NAIP aerial photo on the land and on the roofs. Spots without them
+// keep the placeholder buildings (addBuildings).
+let PHOTO=null;
+const loadCity=()=>fetch(`terrain/buildings_${SPOT_ID}.json`).then(r=>r.ok?r.json():Promise.reject(r.status))
+ .then(c=>new Promise(res=>new T3.TextureLoader().load(`terrain/photo_${SPOT_ID}.jpg`,tex=>{c.tex=tex;res(c)},undefined,()=>res(c))))
+ .catch(()=>null);
+function applyPhoto(c){
+ const a=c.photo,tex=c.tex;tex.anisotropy=ren.capabilities.getMaxAnisotropy();
+ PHOTO={x0:a.x0,z0:a.z0,w:a.w,h:a.h,tex};
+ const p=gg.attributes.position.array,uv=new Float32Array(p.length/3*2);   // photo: x left to right, z top to bottom
+ for(let v=0;v<p.length/3;v++){uv[v*2]=(p[v*3]-a.x0)/a.w;uv[v*2+1]=1-(p[v*3+2]-a.z0)/a.h}
+ gg.setAttribute('uv',new T3.BufferAttribute(uv,2));gmesh.material.map=tex;gmesh.material.needsUpdate=true;
+ paintedKey=null;paintGround();
+}
+function buildCity(c){
+ const roof=[],ruv=[],wall=[],wcol=[],P=PHOTO;
+ const pal=[[0.93,0.91,0.86],[0.89,0.85,0.77],[0.84,0.80,0.72],[0.95,0.94,0.92],[0.80,0.76,0.70],[0.90,0.88,0.84]];   // stucco
+ c.buildings.forEach((d,b)=>{const top=d[0],base=d[1]-1,pts=[];
+  for(let k=2;k+1<d.length;k+=2)pts.push(new T3.Vector2(d[k],d[k+1]));
+  if(pts.length<3)return;
+  const col=pal[b%pal.length];
+  for(let k=0;k<pts.length;k++){const p=pts[k],q=pts[(k+1)%pts.length];   // one wall per outline edge
+   wall.push(p.x,base,p.y,q.x,base,q.y,p.x,top,p.y,q.x,base,q.y,q.x,top,q.y,p.x,top,p.y);
+   for(let r=0;r<6;r++)wcol.push(col[0],col[1],col[2])}
+  for(const t of T3.ShapeUtils.triangulateShape(pts,[]))for(const v of t.map(i=>pts[i])){   // flat roof
+   roof.push(v.x,top,v.y);if(P)ruv.push((v.x-P.x0)/P.w,1-(v.y-P.z0)/P.h)}});
+ const add=(arr,mat,attrs)=>{const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(arr,3));
+  for(const [k,v,n] of attrs)g.setAttribute(k,new T3.Float32BufferAttribute(v,n));g.computeVertexNormals();
+  const m=new T3.Mesh(g,mat);m.castShadow=m.receiveShadow=true;scene.add(m)};
+ add(wall,stdMat(0xffffff,{vertexColors:true,roughness:0.85}),[['color',wcol,3]]);
+ add(roof,P?stdMat(0xffffff,{map:P.tex,roughness:0.8}):stdMat(0xb8a58a),P?[['uv',ruv,2]]:[]);
+ const note=document.querySelector('.top .note');
+ note.textContent=note.textContent.replace(/(other )?buildings are placeholders/,'buildings are OpenStreetMap footprints (© OpenStreetMap contributors) with roof heights from USGS 3DEP lidar (2014, public domain), and the land shows the USDA NAIP aerial photo (public domain)');
 }
 // Page title, heading and note for this spot; hide the pier view where there is no pier.
 function nameSpot(){
  const sp=TER.spot;if(sp){document.title=sp.name+' wave lab';document.querySelector('.top h1').textContent=sp.name+' wave lab'}
  if(!TER.pier&&!TER.alley)$('views').querySelector('[data-v=under]').hidden=true;
- if(!TER.pier)document.querySelector('.top .note').textContent='Seafloor and land are the USGS CoNED topobathymetric survey (public domain), averaged to a 5 m grid; the alley path, shoreline seawalls and the two buildings beside the alley are from OpenStreetMap (© OpenStreetMap contributors); the alley’s walls are modelled on photos and their heights, the seawall height and building heights are estimates; other buildings are placeholders. The orange line marks the alley mouth, and the pale band on the sand is the highest wash. Bending of the swell around La Jolla Canyon is not modelled yet. This is a forecast visualization, not a live view.';
+ if(!TER.pier)document.querySelector('.top .note').textContent='Seafloor and land are the USGS CoNED topobathymetric survey (public domain), averaged to a 5 m grid; the alley path is from OpenStreetMap (© OpenStreetMap contributors); its floor and steps, the seawalls and the wall tops are measured from USGS 3DEP lidar (2014, public domain), and the alley’s shape follows photos of it; buildings are placeholders. The orange line marks the alley mouth; the pale sheet running up the sand is the wash (tide + run-up), drawn once per wave. Bending of the swell around La Jolla Canyon is not modelled yet. This is a forecast visualization, not a live view.';
 }
 // Alley entry from the water level: highest wash (tide + run-up) against the mouth's height.
 const stockdon=(h0,l0,b)=>1.1*(0.35*b*Math.sqrt(h0*l0)+0.5*Math.sqrt(h0*l0*(0.563*b*b+0.004)));   // surf.runup in forecast/surf.py
@@ -443,7 +487,7 @@ const setLight=k=>{
  for(let v=0;v<p.length/3;v++){const t=Math.pow(clamp(p[v*3+1]/2500,0,1),0.45);for(let c=0;c<3;c++)skyC[v*3+c]=L.hor[c]+(L.top[c]-L.hor[c])*t}
  skyG.attributes.color.needsUpdate=true;
  scene.fog.color.setRGB(...L.hor);
- sun.color.set(L.sc);sun.intensity=L.si;sun.position.set(...L.sun).multiplyScalar(100);
+ sun.color.set(L.sc);sun.intensity=L.si;SUN.set(...L.sun).normalize();shadowS=0;
  hemi.color.set(L.hs);hemi.intensity=L.hi;
  farMat.color.setRGB(L.deep[0]*0.9,L.deep[1]*0.9,L.deep[2]*0.9);
  ren.setClearColor(new T3.Color(...L.hor));
@@ -627,6 +671,14 @@ const placeCam=()=>{const k=reduce?1:0.08;
  cam.position.set(cur.t[0]+cur.dist*cp*Math.cos(cur.yaw),cur.t[1]+cur.dist*Math.sin(cur.pitch),cur.t[2]+cur.dist*cp*Math.sin(cur.yaw));
  cam.lookAt(cur.t[0],cur.t[1],cur.t[2]);
  scene.fog.near=Math.max(220,cur.dist*0.8);scene.fog.far=scene.fog.near+700;
+ // sun shadows: a box just ahead of the camera (2048 px across it), smaller when the camera is low
+ // (alley, under the pier) so nearby walls get sharp shadows, larger for high and distant views
+ const above=TER?cam.position.y-zbOf(-cam.position.x,cam.position.z):20;
+ const S=clamp(Math.min(cur.dist*0.75,15+Math.max(above,0)*6),20,320);
+ const fx=cur.t[0]-cam.position.x,fz=cur.t[2]-cam.position.z,fl=Math.hypot(fx,fz)||1;
+ sun.target.position.set(cam.position.x+fx/fl*S*0.8,cur.t[1],cam.position.z+fz/fl*S*0.8);
+ sun.position.copy(sun.target.position).addScaledVector(SUN,700);
+ if(Math.abs(S-shadowS)>S*0.1){shadowS=S;const c=sun.shadow.camera;c.left=c.bottom=-S;c.right=c.top=S;c.near=1;c.far=1600;c.updateProjectionMatrix()}
 };
 
 const ro=new ResizeObserver(()=>{const w=fig.clientWidth,h=fig.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});
@@ -731,8 +783,9 @@ function loadForecast(){
  }).catch(()=>{});   // no forecast available: keep the presets
 }
 // Start once the ground is loaded: build it, run the physics, then follow the forecast.
-loadTerrain().then(t=>{TER=t;ROT=t.rot||0;setPier();buildGround();buildAlley();buildRealBuildings();buildSwash();nameSpot();addBuildings();recompute();
- fig.querySelector('.load').remove();loadForecast()});
+loadTerrain().then(t=>{TER=t;ROT=t.rot||0;setPier();buildGround();buildAlley();buildSwash();nameSpot();recompute();
+ fig.querySelector('.load').remove();loadForecast();
+ loadCity().then(c=>{if(c&&c.tex)applyPhoto(c);if(c)buildCity(c);else addBuildings()})});
 setInterval(()=>{if(nowOn&&!document.hidden)applyNow()},5*60e3);   // follow the clock between forecast hours
 setInterval(loadForecast,30*60e3);                                  // pick up new model runs
 let clock=0,last=performance.now();
