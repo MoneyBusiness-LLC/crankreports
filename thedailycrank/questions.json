@@ -2317,5 +2317,87 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-30": {
+    "surface": [
+      {
+        "topic": "Music",
+        "question": "Journey's Neal Schon and Jonathan Cain say they've reconciled. Complete the band's 1981 anthem: \"Don't Stop ___\"",
+        "answer": "Believin'",
+        "wrong": [
+          "Dreamin'",
+          "Rockin'",
+          "Livin'"
+        ]
+      },
+      {
+        "topic": "Music",
+        "question": "Paul Anka wrote the English lyrics for which Frank Sinatra signature song?",
+        "answer": "\"My Way\"",
+        "wrong": [
+          "\"New York, New York\"",
+          "\"Strangers in the Night\"",
+          "\"Fly Me to the Moon\""
+        ]
+      },
+      {
+        "topic": "TV",
+        "question": "Hilary Duff, who returned to music in 2026, starred in which Disney Channel series?",
+        "answer": "*Lizzie McGuire*",
+        "wrong": [
+          "*That's So Raven*",
+          "*Hannah Montana*",
+          "*Even Stevens*"
+        ]
+      },
+      {
+        "topic": "Sports",
+        "question": "The Onion Holiday Bowl, college football's newest oddly sponsored bowl, is played in which city?",
+        "answer": "San Diego",
+        "wrong": [
+          "Phoenix",
+          "Orlando",
+          "Tampa"
+        ]
+      },
+      {
+        "topic": "TV",
+        "question": "Seth Rogen, whose mom defended him against Joyce Carol Oates, co-created and stars in which Apple TV+ comedy about a film studio?",
+        "answer": "*The Studio*",
+        "wrong": [
+          "*The Bear*",
+          "*Hacks*",
+          "*Barry*"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "*Emily in Paris*, whose final season topped Netflix's charts at Christmas 2026, ran for how many seasons?",
+        "answer": 6,
+        "unit": "seasons",
+        "min": 0,
+        "max": 30
+      },
+      {
+        "question": "Blink-182 sang that nobody likes you when you're what age, in \"What's My Age Again?\"",
+        "answer": 23,
+        "unit": "years",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "question": "Iceland's Vatnajökull ice cap covers about what percent of the country?",
+        "answer": 8,
+        "unit": "percent",
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "bottom": {
+      "clue": "Miami's team facing Utah in the CFP's Fiesta Bowl; also violent tropical storms",
+      "answer": "Hurricanes",
+      "alsoAccept": []
+    }
   }
 }
