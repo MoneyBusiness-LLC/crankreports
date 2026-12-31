@@ -2317,5 +2317,87 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2026-12-31": {
+    "surface": [
+      {
+        "topic": "Movies",
+        "question": "Wallace & Gromit creator Nick Park, knighted in the New Year Honours, co-directed which 2000 Aardman film?",
+        "answer": "*Chicken Run*",
+        "wrong": [
+          "*Coraline*",
+          "*Fantastic Mr. Fox*",
+          "*Kubo and the Two Strings*"
+        ]
+      },
+      {
+        "topic": "Music",
+        "question": "Estelle's 2008 hit \"American Boy\" featured which rapper?",
+        "answer": "Kanye West",
+        "wrong": [
+          "Jay-Z",
+          "Lil Wayne",
+          "Pharrell"
+        ]
+      },
+      {
+        "topic": "Music",
+        "question": "Mazzy Star's best-known song, from 1993, is what?",
+        "answer": "\"Fade Into You\"",
+        "wrong": [
+          "\"Linger\"",
+          "\"Torn\"",
+          "\"Kiss Me\""
+        ]
+      },
+      {
+        "topic": "Geography",
+        "question": "Chicago, pictured blanketed in snow by NASA, sits on the shore of which Great Lake?",
+        "answer": "Lake Michigan",
+        "wrong": [
+          "Lake Erie",
+          "Lake Huron",
+          "Lake Superior"
+        ]
+      },
+      {
+        "topic": "Movies",
+        "question": "Viola Davis won her Oscar for which film?",
+        "answer": "*Fences*",
+        "wrong": [
+          "*The Help*",
+          "*Doubt*",
+          "*Ma Rainey's Black Bottom*"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "Kings forward Artemi Panarin reached how many career NHL points with an assist against Toronto on Dec. 30, 2026?",
+        "answer": 1000,
+        "unit": "points",
+        "min": 0,
+        "max": 4500
+      },
+      {
+        "question": "Snapchat agreed to add a default daily time limit of how many minutes for teens?",
+        "answer": 90,
+        "unit": "minutes",
+        "min": 0,
+        "max": 400
+      },
+      {
+        "question": "The Jan. 1, 2027 Rose Bowl Game, a CFP quarterfinal, is the how-manyth Rose Bowl?",
+        "answer": 113,
+        "unit": "Rose Bowls",
+        "min": 0,
+        "max": 500
+      }
+    ],
+    "bottom": {
+      "clue": "Utah's CFP semifinalists after beating Miami; also a Native American people of the region",
+      "answer": "Utes",
+      "alsoAccept": []
+    }
   }
 }
