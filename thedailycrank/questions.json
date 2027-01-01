@@ -2317,5 +2317,87 @@
       "answer": "Clipper",
       "alsoAccept": []
     }
+  },
+  "2027-01-01": {
+    "surface": [
+      {
+        "topic": "Music",
+        "question": "Chappell Roan, who says her second album is \"80% written,\" released which debut album in 2023?",
+        "answer": "*The Rise and Fall of a Midwest Princess*",
+        "wrong": [
+          "*Short n' Sweet*",
+          "*Emails I Can't Send*",
+          "*Hit Me Hard and Soft*"
+        ]
+      },
+      {
+        "topic": "Music",
+        "question": "Shakira, who shared her wishes for 2027, is from which country?",
+        "answer": "Colombia",
+        "wrong": [
+          "Mexico",
+          "Venezuela",
+          "Argentina"
+        ]
+      },
+      {
+        "topic": "Geography",
+        "question": "NASA's New Year countdown featured New Zealand's South Island. What is the island's highest mountain?",
+        "answer": "Aoraki / Mount Cook",
+        "wrong": [
+          "Mount Ruapehu",
+          "Mount Taranaki",
+          "Mount Kosciuszko"
+        ]
+      },
+      {
+        "topic": "Sports",
+        "question": "Anthony Davis, whose trade to the Warriors became official Dec. 31, 2026, won his only NBA title in 2020 with which team?",
+        "answer": "Los Angeles Lakers",
+        "wrong": [
+          "New Orleans Pelicans",
+          "Dallas Mavericks",
+          "Boston Celtics"
+        ]
+      },
+      {
+        "topic": "Books",
+        "question": "The New Year's song \"Auld Lang Syne\" comes from a poem by whom?",
+        "answer": "Robert Burns",
+        "wrong": [
+          "Walter Scott",
+          "Lord Byron",
+          "William Wordsworth"
+        ]
+      }
+    ],
+    "midwater": [
+      {
+        "question": "Vanderbilt's Mikayla Blakes scored how many points against Arkansas on Dec. 31, 2026, a Division I season high?",
+        "answer": 48,
+        "unit": "points",
+        "min": 0,
+        "max": 200
+      },
+      {
+        "question": "A new study says Australia's bizarre mekosuchine crocodiles were apex predators for more than how many million years?",
+        "answer": 50,
+        "unit": "million years",
+        "min": 0,
+        "max": 250
+      },
+      {
+        "question": "Hyundai and Kia agreed to pay how many million dollars in a 50-state settlement over fire-prone engines?",
+        "answer": 80,
+        "unit": "million dollars",
+        "min": 0,
+        "max": 400
+      }
+    ],
+    "bottom": {
+      "clue": "New Year's promise; also a screen's sharpness",
+      "answer": "Resolution",
+      "alsoAccept": []
+    }
   }
 }
